@@ -12,13 +12,15 @@ class Product extends Model
         'description',
         'price',
         'stock',
-        'category',
-        'subcategory',
+        'category_id',
+        'subcategory_id',
         'specifications',
+        'rating',
     ];
 
     protected $casts = [
         'specifications' => 'array',
+        'rating' => 'float',
     ];
 
     public function cartItems()

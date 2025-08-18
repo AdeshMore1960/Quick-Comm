@@ -2,23 +2,33 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-// add the interface import:
 use Tymon\JWTAuth\Contracts\JWTSubject;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class User extends Authenticatable implements JWTSubject
 {
     use HasFactory, Notifiable;
 
-    // fillable, hidden, casts etc...
     protected $fillable = [
         'name',
         'email',
         'password',
         'role',
+        'is_main_admin',
+        'is_banned',
+        'banned_at',
+        'email_verified_at',
+        'phone',
+        'gender',
+        'dob',
+        'country',
+        'state',
+        'city',
+        'postal_code',
+        'address',
+        'profile_image',
     ];
 
     protected $hidden = [
@@ -26,21 +36,19 @@ class User extends Authenticatable implements JWTSubject
         'remember_token',
     ];
 
-    /**
-     * Get the identifier that will be stored in the subject claim of the JWT.
-     *
-     * @return mixed
-     */
+    protected $casts = [
+        'is_main_admin' => 'boolean',
+        'is_banned' => 'boolean',
+        'dob' => 'date',
+        'email_verified_at' => 'datetime',
+        'banned_at' => 'datetime',
+    ];
+
+    // JWTSubject methods
     public function getJWTIdentifier()
     {
         return $this->getKey();
     }
-
-    /**
-     * Return a key value array, containing any custom claims to be added to the JWT.
-     *
-     * @return array
-     */
     public function getJWTCustomClaims()
     {
         return [];

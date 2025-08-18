@@ -114,6 +114,7 @@ button:hover {
     opacity: 0;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -145,14 +146,18 @@ export default {
           password: this.password
         });
 
-        // Assuming Laravel JWT returns { token: "..." }
         const token = response.data.token;
+        const role = response.data.role;
+
         localStorage.setItem("token", token);
+        localStorage.setItem("role", role);
 
-        // Redirect to products page after login
-        this.$router.push("/home");
-        console.log("Login submitted!");
-
+        // Redirect based on role
+        if (role === "admin") {
+          this.$router.push("/admin/dashboard");
+        } else {
+          this.$router.push("/products");
+        }
 
       } catch (err) {
         if (err.response && err.response.data && err.response.data.message) {
@@ -164,6 +169,7 @@ export default {
         this.loading = false;
       }
     }
+
   }
 };
 </script>

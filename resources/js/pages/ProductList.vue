@@ -1,226 +1,291 @@
 <template>
-
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" />
   <div class="small-container">
-
-    <div class="row row-2">
+    <!-- Top Bar -->
+    <div class="row row-2 filters">
       <h2>All Products</h2>
-      <select>
-        <option>Default Category</option>
-        <option>Cloth</option>
-        <option>Electronics</option>
-        <option>Home goods</option>
-        <option>Beauty</option>
+      <!-- Search -->
+      <input type="text" v-model="searchQuery" placeholder="Search products..." @input="applyFilters" />
+
+      <!-- Category -->
+      <select v-model="selectedCategory" @change="applyFilters">
+        <option value="">All Categories</option>
+        <option value="1">Cloth</option>
+        <option value="2">Electronics</option>
+        <option value="3">Home goods</option>
+        <option value="4">Beauty</option>
+      </select>
+
+      <!-- Subcategory -->
+      <select v-model="selectedSubCategory" @change="applyFilters">
+        <option value="">All Subcategories</option>
+        <option value="1">Shirts</option>
+        <option value="2">Mobiles</option>
+        <option value="3">Furniture</option>
+        <option value="4">Cosmetics</option>
+      </select>
+
+      <!-- Price Range -->
+      <input type="number" v-model="minPrice" placeholder="Min Price" @change="applyFilters" />
+      <input type="number" v-model="maxPrice" placeholder="Max Price" @change="applyFilters" />
+
+      <!-- Rating -->
+      <select v-model="minRating" @change="applyFilters">
+        <option value="">Any Rating</option>
+        <option value="1">1★ & above</option>
+        <option value="2">2★ & above</option>
+        <option value="3">3★ & above</option>
+        <option value="4">4★ & above</option>
       </select>
     </div>
-   <div class="row">
-      <div class="col-4">
-        <img
-          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNrTRqLYJe-6zaaZPnv4W8khkIELY-RS1E_fGRFiqJv1-pL9icMKiNGQSeNuly2nQzvRUtFCjuJ9B4v3X5pW7_sb3l-TVQy8BVOd9gdiQUcJkoMPgaykvn9vctLgrj2so_TUmxCvi4AbCi8B3VOeq-1PLHPiz2c-T4Oim-0_7ROxqiqzCbmgWgd4hxh2k/s320/product-5.jpg">
-        <h4>Red Printed T-Shirt</h4>
+
+    <!-- Products Grid -->
+    <div class="row">
+      <div class="col-4" v-for="product in products" :key="product.id">
+        <img :src="product.image" :alt="product.name" />
+        <h4>{{ product.name }}</h4>
+
+        <!-- Rating Stars -->
         <div class="rating">
-          <i class="fa fa-star" aria-hidden="true"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star-o"></i>
-        </div>
-        <p>$50.00</p>
-      </div>
-
-      <div class="col-4">
-        <img
-          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjMXJZNRiJ1V-YsUyMEiY-f7YZs1UocdcByypSgNQAhn-NRzZyCUEv98IwbJT1nxg2NFuoUsWcyrRmogCF3JXgTCqortoMUSTrOc5AiPbanh-G7_fmN9D1msYu-9wl7PER94VcYs_NQKMuv03du9UuMBIv3VdazhfAAQAImcG7exC31ho4CRQxw-5GCAUk/s320/product-6.jpg">
-        <h4>Red Printed T-Shirt</h4>
-        <div class="rating">
-          <i class="fa fa-star" aria-hidden="true"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star-half-o"></i>
-          <i class="fa fa-star-o"></i>
-        </div>
-        <p>$50.00</p>
-      </div>
-
-      <div class="col-4">
-        <img
-          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUxZZAOw6_ev-i6Mkh6LyX-J5bE6C4yrIDUrKtPnYRs3es2S6kzbH8g9221bJed_ZO6dB__yNq24xDudTVSVMEgxHIK6y-WOk1-yaHmVvbqgxB2TuAqtNuQ6uD2juJbnm5J8gOHFgX2_qp7huo19Gye4e_gI_85b9fNYSyPD9ys7CQupN6xZ86MdJipFI/s320/product-7.jpg">
-        <h4>Red Printed T-Shirt</h4>
-        <div class="rating">
-          <i class="fa fa-star" aria-hidden="true"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star-half-o"></i>
-        </div>
-        <p>$50.00</p>
-      </div>
-
-      <div class="col-4">
-        <img
-          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh0VWtH2v2jH1SWa4VDWYxSPz71qVK4W-e1G6LzkCTCvg5UWQFPWyLs17haceNuWpFNkPnNqX_tyxm9KVytX2FHLllotVNxYthR9XCX5wmjDfBN6PFJ1UQwaD2-QuBSX_MquF9GtOc8RWU7FDse5QHYWoLLUrYk1oJiuH7kQnMOm2IrSp7NTULCxDgf_6E/s320/product-8.jpg">
-        <h4>Red Printed T-Shirt</h4>
-        <div class="rating">
-          <i class="fa fa-star" aria-hidden="true"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star"></i>
-          <i class="fa fa-star-o"></i>
-        </div>
-        <p>$50.00</p>
-      </div>
-
-      <div class="row">
-        <div class="col-4">
-          <img
-            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEivLUEYLa42aA5vF3kQtsqMFChS75L8OOV3ns3Q_P2GZQmTk-A1TCKvDnno6JnKmTQWrXmvvKfq4YNgZgq3MR5o1QxlofOwGSqcFCJt53iYVjat2WljvBoOYTZSbBEdzJAwqeWtd3bX9h6b1jHWnqnyJDMVAro4WHNgghXXVOUHEpbcu0PSj0dYaQz9fG8/s320/product-9.jpg">
-          <h4>Red Printed T-Shirt</h4>
-          <div class="rating">
-            <i class="fa fa-star" aria-hidden="true"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star-o"></i>
-          </div>
-          <p>$50.00</p>
+          <i v-for="n in 5" :key="n" class="fa" :class="n <= product.rating ? 'fa-star' : 'fa-star-o'"></i>
         </div>
 
-        <div class="col-4">
-          <img
-            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgZADx7FKoxsb8R63ddXErg0oZF0q6zHBYS5FF3982Tv1bAkyZ7fcf3TJ7qk2VO9FFzxunKVZywjj9I0xAkF0IKiR7_0qKJGD64gHF8wMzj9auh3Qa_wN6GU9Hs9wtWLpsLWK4977NlrjZNob6QcXrQi7yhtyAbYhm_4xgtoPQ28ub8Akb5MVI-nU5Nqkc/s320/product-10.jpg">
-          <h4>Red Printed T-Shirt</h4>
-          <div class="rating">
-            <i class="fa fa-star" aria-hidden="true"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star-half-o"></i>
-            <i class="fa fa-star-o"></i>
-          </div>
-          <p>$50.00</p>
-        </div>
-
-        <div class="col-4">
-          <img
-            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhuqqbgxU79dKps_fNpAtbqsNHwTf7GQVCIW2vP3SexOWbo-6-wxOjLPBxPtVRF52fbdmO9HislNLgqiiN-OBfASB84N3sNbdm4bpzIWwFkmaHaQ0jxkZUFh_5B61hAv-qZ5bML2byQetOyYOjXFRDN8aocZKLWTsdQTUfqq_L9si47_bY0A_aEIUQcuH8/s320/product-11.jpg">
-          <h4>Red Printed T-Shirt</h4>
-          <div class="rating">
-            <i class="fa fa-star" aria-hidden="true"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star-half-o"></i>
-          </div>
-          <p>$50.00</p>
-        </div>
-
-        <div class="col-4">
-          <img
-            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgW_fqr2IsJMZF_6AImIIbQEFJWIcNuFiT4D6lIHq0WWM8Qe4rgewDdfokGIAVyf5ckxdTUdRPlF1FEB4FVOYyi6SOS9SZisBQMLbJDpqBsh7ZttgtJ-RMyK5PNUkG9Tja3GvPuaqLzx0G8vWVifhg4hI8yhU6vtn5VMkbJdCHb4n0iCvLIJSzyNvwCCO4/s320/product-12.jpg">
-          <h4>Red Printed T-Shirt</h4>
-          <div class="rating">
-            <i class="fa fa-star" aria-hidden="true"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star"></i>
-            <i class="fa fa-star-o"></i>
-          </div>
-          <p>$50.00</p>
-        </div>
+        <p>${{ product.price }}</p>
       </div>
     </div>
 
-    <div class="page-btn">
-      <span>1</span>
-      <span>2</span>
-      <span>3</span>
-      <span>4</span>
-      <span>&#8594;</span>
+    <!-- Pagination Controls -->
+    <div class="pagination">
+      <button @click="prevPage" :disabled="currentPage === 1">Prev</button>
+
+      <button v-for="page in lastPage" :key="page" @click="fetchProducts(page)"
+        :class="{ active: page === currentPage }">
+        {{ page }}
+      </button>
+
+      <button @click="nextPage" :disabled="currentPage === lastPage">Next</button>
     </div>
   </div>
 </template>
+
+<script>
+import axios from "axios";
+
+export default {
+  name: "ProductsPage",
+  data() {
+    return {
+      products: [],
+      currentPage: 1,
+      lastPage: 1,
+      selectedCategory: "",
+      selectedSubCategory: "",
+      minPrice: "",
+      maxPrice: "",
+      minRating: "",
+      searchQuery: "",
+    };
+  },
+  mounted() {
+    this.fetchProducts();
+  },
+  methods: {
+    async fetchProducts(page = 1) {
+      try {
+        const params = {
+          page,
+          category_id: this.selectedCategory || null,
+          subcategory_id: this.selectedSubCategory || null,
+          min_price: this.minPrice || null,
+          max_price: this.maxPrice || null,
+          rating: this.minRating || null,
+          search: this.searchQuery || null,
+        };
+
+
+        const res = await axios.get("http://127.0.0.1:8000/api/products", {
+          params,
+        });
+
+        this.products = res.data.data;
+        this.currentPage = res.data.current_page;
+        this.lastPage = res.data.last_page;
+      } catch (err) {
+        console.error("Error fetching products:", err);
+      }
+    },
+    applyFilters() {
+      this.fetchProducts(1);
+    },
+    nextPage() {
+      if (this.currentPage < this.lastPage) {
+        this.fetchProducts(this.currentPage + 1);
+      }
+    },
+    prevPage() {
+      if (this.currentPage > 1) {
+        this.fetchProducts(this.currentPage - 1);
+      }
+    },
+  },
+};
+</script>
+
 
 <style scoped>
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .small-container {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: auto;
-  /* padding-left: 25px;
-    padding-right: 25px; */
+  padding: 40px 20px;
 }
 
+/* Grid Layout */
 .row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Top bar */
+.row-2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30px 0 40px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Dropdown */
+select {
+  border: 1px solid #ff4d4f;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  background: #fff;
+  color: #333;
+}
+
+select:hover {
+  border-color: #ff7875;
+}
+
+select:focus {
+  outline: none;
+  border-color: #ff4d4f;
+  box-shadow: 0 0 6px rgba(255, 77, 79, 0.3);
+}
+
+/* Product Card */
+.col-4 {
+  flex: 1 1 calc(25% - 20px);
+  /* 4 per row */
+  max-width: calc(25% - 20px);
+  background: #fff;
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  text-align: center;
+}
+
+.col-4 img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  margin: 0 auto;
+  display: block;
+  border-radius: 10px;
+  transition: transform 0.4s ease;
+}
+
+.col-4:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.col-4:hover img {
+  transform: scale(1.05);
+}
+
+h4 {
+  color: #333;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  font-size: 16px;
+}
+
+.col-4 p {
+  font-size: 15px;
+  color: #ff4d4f;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.rating .fa {
+  color: #fadb14;
+  margin-right: 2px;
+  font-size: 14px;
+}
+
+/* Pagination */
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  justify-content: space-around;
 }
 
-.row-2 {
-  justify-content: space-between;
-  margin: 100px auto 50px;
+.pagination button {
+  padding: 8px 14px;
+  background: #ff4d4f;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
 }
 
-.col-4{
-    flex-basis: 25%;
-    padding : 10px;
-    min-width: 200px;
-    margin-bottom: 50px;
-    transition: transform 0.5s;
+.pagination button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
 }
 
-.col-4 img{
-    width: 100%;
+.pagination button:hover:not(:disabled) {
+  background: #e63c3f;
 }
 
-h4{
-    color: #555;
-    font-weight: normal;
+.pagination button.active {
+  background: #333;
 }
 
-.col-4 p{
-    font-size: 14px;
+.filters {
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.rating .fa{
-    color: red;
+.filters input,
+.filters select {
+  border: 1px solid #ff4d4f;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
 }
-
-.col-4:hover{
-    transform: translateY(-5px);
-}
-
-select{
-    border: 1px solid #ff523b;
-    padding: 5px;
-}
-
-select:focus{
-    outline: none;
-}
-
-.page-btn{
-    margin: 0 auto 80px;
-}
-
-.page-btn span{
-    display: inline-block;
-    border: 1px solid #ff523b;
-    margin-left: 10px;
-    width: 40px;
-    height: 40px;
-    text-align: center;
-    line-height: 40px;
-    cursor: pointer;
-}
-
-.page-btn span:hover{
-    background: #ff523b;
-    color: #fff;
-}
-
 </style>

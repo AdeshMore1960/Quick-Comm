@@ -9,9 +9,17 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, $role)
     {
-        if (auth()->user()->role !== $role) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+        $user = auth('api')->user();
+
+        if (! $user) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
         }
+
+        if ($role === 'admin' && $user->role !== 'admin') {
+            return response()->json(['message' => 'Forbidden: admin only'], 403);
+        }
+
         return $next($request);
+
     }
 }

@@ -140,6 +140,7 @@ button:hover {
 
 <script>
 import axios from "axios";
+
 export default {
   data() {
     return {
@@ -153,23 +154,20 @@ export default {
   methods: {
     async handleRegister() {
       try {
-        const res = await axios.post("http://localhost:8000/api/register", {
+        const response = await axios.post("/api/register", {
           name: this.name,
           email: this.email,
           password: this.password,
           password_confirmation: this.confirmPassword
         });
 
-        if (res.status === 201 || res.data.success) {
-          // ✅ Registration successful
-          alert("Registration successful! Redirecting to login...");
+        if (response.status === 201 || response.status === 200) {
+          // Redirect to login page
           this.$router.push("/login");
         }
-      } catch (err) {
-        if (err.response && err.response.data.errors) {
-          this.errors = err.response.data.errors;
-        } else {
-          console.error(err);
+      } catch (error) {
+        if (error.response && error.response.data.errors) {
+          this.errors = error.response.data.errors;
         }
       }
     }

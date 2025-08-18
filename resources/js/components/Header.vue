@@ -1,12 +1,23 @@
 <template>
-    <header class="header">
+  <header class="header">
     <div class="logo">🛍️ Quick<span>Comm</span></div>
     <nav class="nav">
       <router-link to="/">Home</router-link>
       <router-link to="/products">Products</router-link>
-      
-      <router-link to="/login">Login</router-link>
-      <router-link to="/cart"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhN3z4RCVbFBiEqeUi6SEh9jDhZz4oCYDu_dH6o1Dc4APt6yppeVOAsuU5L7C1E6ywRySNBmWkCRVQuApN4_CZjKhuXRnmMTx2pjIJgMDJoJ4Ol5ZR-FH3QRVZwDIbhf5TPOlxnvF7kgqg_vagMEUj1zoKwwRXEqOzuulMnz2YGyQUgqabcr6EWhIsqtmY/s1600/cart.png" width="27px" height="27px" ></img></router-link>
+
+      <!-- Show login if not logged in -->
+      <router-link v-if="!isLoggedIn" to="/login">Login</router-link>
+
+      <!-- Show profile if logged in -->
+      <router-link v-else to="/profile">Profile</router-link>
+
+      <router-link to="/cart">
+        <img 
+          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhN3z4RCVbFBiEqeUi6SEh9jDhZz4oCYDu_dH6o1Dc4APt6yppeVOAsuU5L7C1E6ywRySNBmWkCRVQuApN4_CZjKhuXRnmMTx2pjIJgMDJoJ4Ol5ZR-FH3QRVZwDIbhf5TPOlxnvF7kgqg_vagMEUj1zoKwwRXEqOzuulMnz2YGyQUgqabcr6EWhIsqtmY/s1600/cart.png" 
+          width="27px" 
+          height="27px"
+        />
+      </router-link>
     </nav>
   </header>
 </template>
@@ -14,8 +25,24 @@
 <script>
 export default {
   name: "Header",
+  data() {
+    return {
+      isLoggedIn: !!localStorage.getItem("token"), // ✅ set immediately
+    };
+  },
+  methods: {
+    checkLoginStatus() {
+      this.isLoggedIn = !!localStorage.getItem("token");
+    },
+  },
+  watch: {
+    $route() {
+      this.checkLoginStatus(); // Update login status when route changes
+    },
+  },
 };
 </script>
+
 
 <style scoped>
 .header {

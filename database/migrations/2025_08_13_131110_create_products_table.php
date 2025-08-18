@@ -20,9 +20,10 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 8, 2);
             $table->integer('stock');
-            $table->string('category')->nullable();
-            $table->string('subcategory')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->unsignedBigInteger('subcategory_id')->nullable();
             $table->json('specifications')->nullable();
+            $table->decimal('rating', 3, 2)->default(0);
             $table->timestamps();
         });
     }

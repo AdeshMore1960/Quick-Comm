@@ -6,9 +6,25 @@
       <li><router-link to="/admin/products">Products</router-link></li>
       <li><router-link to="/admin/orders">Orders</router-link></li>
       <li><router-link to="/admin/users">Users</router-link></li>
+      <li><a href="#" @click.prevent="logout">Logout</a></li>
     </ul>
   </div>
 </template>
+
+<script>
+export default {
+  methods: {
+    logout() {
+      // Remove token & role from localStorage
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+
+      // Redirect to login
+      this.$router.push("/login");
+    }
+  }
+};
+</script>
 
 <style scoped>
 .sidebar {
@@ -32,9 +48,13 @@ li {
 a {
   text-decoration: none;
   color: #333;
+  cursor: pointer;
 }
 a.router-link-exact-active {
   font-weight: bold;
+  color: #ff4d4f;
+}
+a:hover {
   color: #ff4d4f;
 }
 </style>

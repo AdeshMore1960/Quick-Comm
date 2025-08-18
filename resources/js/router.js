@@ -8,21 +8,23 @@ import ProductDetails from './pages/ProductDetails.vue';
 import Cart from './pages/Cart.vue';
 import Checkout from './pages/Checkout.vue';
 import Payment from './pages/Payment.vue';
-import AdminDashboard from './pages/AdminDashboard.vue';
+import AdminHome from './pages/AdminHome.vue';
 import AdminProducts from './pages/AdminProducts.vue'
 import AdminOrders from './pages/AdminOrders.vue'
 import AdminUsers from './pages/AdminUsers.vue'
+import Profile from './pages/Profile.vue';
 
 const routes = [
     {path: '/', name: 'home', component: Home},
     {path: '/login', name: 'login', component: Login},
     {path: '/register', name: 'register', component: Register},
+    { path: '/profile', name: 'profile', component: Profile },
     { path: '/products', name: 'productList', component: ProductList },
     { path: '/product/:id', name: 'productDetails', component: ProductDetails },
     { path: '/cart',  name: 'cart', component: Cart },
     { path: '/checkout',  name: 'checkout', component: Checkout },
     { path: '/payment', name: 'payment' , component: Payment },
-    { path: '/admin/dashboard', component: AdminDashboard },
+    { path: '/admin/dashboard', component: AdminHome },
     { path: '/admin/products', component: AdminProducts },
     { path: '/admin/orders', component: AdminOrders },
     { path: '/admin/users', component: AdminUsers },
