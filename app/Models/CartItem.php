@@ -6,10 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class CartItem extends Model
 {
+    protected $table = 'cart_items';
+
     protected $fillable = [
         'user_id',
         'product_id',
         'quantity',
+    ];
+
+    protected $attributes = [
+        'quantity' => 1,
     ];
 
     public function user()
@@ -20,5 +26,11 @@ class CartItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    // Subtotal (price × qty)
+    public function getSubtotalAttribute()
+    {
+        return $this->product ? $this->product->price * $this->quantity : 0;
     }
 }

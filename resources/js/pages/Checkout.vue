@@ -23,6 +23,7 @@
             <label>Shipping Address</label>
             <textarea v-model="form.address" rows="3" required></textarea>
           </div>
+          <button type="submit" class="place-order-btn">Place Order</button>
         </form>
       </div>
 
@@ -30,23 +31,21 @@
       <div class="summary-section">
         <h3>Order Summary</h3>
         <div v-for="(item, index) in cartItems" :key="index" class="summary-item">
-          <span>{{ item.name }} × {{ item.quantity }}</span>
-          <span>₹{{ item.price * item.quantity }}</span>
+          <span>{{ item.product.name }} × {{ item.quantity }}</span>
+          <span>₹{{ item.product.price * item.quantity }}</span>
         </div>
         <div class="summary-total">
           <strong>Total:</strong>
           <strong>₹{{ totalAmount }}</strong>
         </div>
-
-        <router-link to="/payment">
-          <button class="place-order-btn">Place Order</button>
-        </router-link>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "Checkout",
   data() {
@@ -57,25 +56,52 @@ export default {
         phone: "",
         address: "",
       },
-      cartItems: [
-        { name: "Wireless Headphones", price: 1999, quantity: 1 },
-        { name: "Bluetooth Speaker", price: 1499, quantity: 2 },
-      ],
+      cartItems: [],
     };
   },
   computed: {
     totalAmount() {
-      return this.cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      return this.cartItems.reduce(
+        (sum, item) => sum + item.product.price * item.quantity,
+        0
+      );
     },
   },
   methods: {
-    submitOrder() {
-      alert("✅ Order placed successfully!");
-      this.form = { fullName: "", email: "", phone: "", address: "" };
+    async fetchCart() {
+      try {
+        const res = await axios.get("/api/cart", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+        this.cartItems = res.data.items;
+      } catch (err) {
+        console.error("❌ Failed to load cart:", err);
+      }
     },
+    async submitOrder() {
+  try {
+    const res = await axios.post(
+      "/api/checkout",
+      this.form,
+      { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+    );
+
+    const orderId = res.data.order.id;
+    this.$router.push({ path: "/payment", query: { orderId } });
+  } catch (err) {
+    console.error("❌ Checkout failed:", err.response?.data || err.message);
+    alert("Failed to place order. Try again.");
+  }
+}
+
+    ,
+  },
+  mounted() {
+    this.fetchCart();
   },
 };
 </script>
+
 
 <style scoped>
 .checkout-page {

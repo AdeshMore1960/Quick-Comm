@@ -33,46 +33,92 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "Cart",
   data() {
     return {
-      cartItems: [
-        {
-          name: "Wireless Headphones",
-          price: 1999,
-          quantity: 1,
-          image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNrTRqLYJe-6zaaZPnv4W8khkIELY-RS1E_fGRFiqJv1-pL9icMKiNGQSeNuly2nQzvRUtFCjuJ9B4v3X5pW7_sb3l-TVQy8BVOd9gdiQUcJkoMPgaykvn9vctLgrj2so_TUmxCvi4AbCi8B3VOeq-1PLHPiz2c-T4Oim-0_7ROxqiqzCbmgWgd4hxh2k/s320/product-5.jpg",
-        },
-        {
-          name: "Bluetooth Speaker",
-          price: 1499,
-          quantity: 2,
-          image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjMXJZNRiJ1V-YsUyMEiY-f7YZs1UocdcByypSgNQAhn-NRzZyCUEv98IwbJT1nxg2NFuoUsWcyrRmogCF3JXgTCqortoMUSTrOc5AiPbanh-G7_fmN9D1msYu-9wl7PER94VcYs_NQKMuv03du9UuMBIv3VdazhfAAQAImcG7exC31ho4CRQxw-5GCAUk/s320/product-6.jpg",
-        },
-      ],
+      cartItems: [],
+      totalAmount: 0,
     };
   },
-  computed: {
-    totalAmount() {
-      return this.cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    },
-  },
   methods: {
-    increaseQuantity(index) {
-      this.cartItems[index].quantity++;
-    },
-    decreaseQuantity(index) {
-      if (this.cartItems[index].quantity > 1) {
-        this.cartItems[index].quantity--;
+    async fetchCart() {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          this.cartItems = [];
+          return;
+        }
+        const response = await axios.get("http://127.0.0.1:8000/api/cart", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        // backend sends { items: [...], total: number }
+        this.cartItems = response.data.items.map((item) => ({
+          id: item.id,
+          name: item.product.name,
+          price: item.product.price,
+          quantity: item.quantity,
+          image: item.product.image, // make sure product has "image" column
+        }));
+        this.totalAmount = response.data.total;
+      } catch (error) {
+        console.error("Error fetching cart:", error);
       }
     },
-    removeItem(index) {
-      this.cartItems.splice(index, 1);
+
+    async increaseQuantity(index) {
+      const item = this.cartItems[index];
+      const token = localStorage.getItem("token");
+      try {
+        await axios.put(
+          `http://127.0.0.1:8000/api/cart/${item.id}`,
+          { quantity: item.quantity + 1 },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        this.fetchCart();
+      } catch (error) {
+        console.error("Error increasing quantity:", error);
+      }
     },
+
+    async decreaseQuantity(index) {
+      const item = this.cartItems[index];
+      if (item.quantity <= 1) return;
+      const token = localStorage.getItem("token");
+      try {
+        await axios.put(
+          `http://127.0.0.1:8000/api/cart/${item.id}`,
+          { quantity: item.quantity - 1 },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        this.fetchCart();
+      } catch (error) {
+        console.error("Error decreasing quantity:", error);
+      }
+    },
+
+    async removeItem(index) {
+      const item = this.cartItems[index];
+      const token = localStorage.getItem("token");
+      try {
+        await axios.delete(`http://127.0.0.1:8000/api/cart/${item.id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        this.fetchCart();
+      } catch (error) {
+        console.error("Error removing item:", error);
+      }
+    },
+  },
+  mounted() {
+    this.fetchCart();
   },
 };
 </script>
+
 
 <style scoped>
 .cart-page {

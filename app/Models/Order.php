@@ -11,6 +11,7 @@ class Order extends Model
         'items',
         'total_amount',
         'payment_status',
+        'payment_method', 
         'shipping_address',
         'user_id',
     ];

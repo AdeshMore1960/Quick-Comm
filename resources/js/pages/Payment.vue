@@ -7,12 +7,7 @@
       <div class="payment-methods">
         <h3>Select Payment Method</h3>
         <div class="method" v-for="method in paymentMethods" :key="method.value">
-          <input
-            type="radio"
-            :id="method.value"
-            :value="method.value"
-            v-model="selectedMethod"
-          />
+          <input type="radio" :id="method.value" :value="method.value" v-model="selectedMethod" />
           <label :for="method.value">{{ method.label }}</label>
         </div>
 
@@ -57,34 +52,69 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "Payment",
   data() {
     return {
       selectedMethod: "card",
-      totalAmount: 5497,
+      totalAmount: 0,
+      orderId: null,
       paymentMethods: [
         { label: "Credit/Debit Card", value: "card" },
         { label: "UPI", value: "upi" },
         { label: "Cash on Delivery", value: "cod" },
       ],
-      card: {
-        name: "",
-        number: "",
-        expiry: "",
-        cvv: "",
-      },
-      upi: {
-        id: "",
-      },
+      card: { name: "", number: "", expiry: "", cvv: "" },
+      upi: { id: "" },
     };
   },
   methods: {
-    processPayment() {
-      alert(`✅ Payment via ${this.selectedMethod.toUpperCase()} successful!`);
+    async fetchOrder() {
+      this.orderId = this.$route.query.orderId;
+      if (!this.orderId) return this.$router.push("/checkout");
+
+      try {
+        const res = await axios.get(`/api/orders`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+
+        const order = res.data.find((o) => o.id == this.orderId);
+
+        if (order) {
+          this.totalAmount = order.total_amount;
+        } else {
+          alert("⚠️ Order not found.");
+          this.$router.push("/checkout");
+        }
+      } catch (err) {
+        console.error("❌ Failed to load order:", err.response?.data || err.message);
+        alert("Unable to fetch order. Please login again.");
+        this.$router.push("/login");
+      }
+    }
+    ,
+    async processPayment() {
+      try {
+        await axios.post(
+          `/api/payment/${this.orderId}`,
+          { method: this.selectedMethod },
+          { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+        );
+        alert("✅ Payment successful!");
+        this.$router.push("/orders");
+      } catch (err) {
+        console.error("❌ Payment failed:", err.response?.data || err.message);
+        alert("Payment failed. Try again.");
+      }
     },
   },
+  mounted() {
+    this.fetchOrder();
+  },
 };
+
 </script>
 
 <style scoped>

@@ -1,17 +1,24 @@
 <template>
   <header class="header">
     <div class="logo">🛍️ Quick<span>Comm</span></div>
-    <nav class="nav">
-      <router-link to="/">Home</router-link>
-      <router-link to="/products">Products</router-link>
+
+    <!-- Hamburger menu button -->
+    <button class="menu-btn" @click="toggleMenu">
+      ☰
+    </button>
+
+    <nav :class="['nav', { 'nav-open': menuOpen }]">
+      <router-link to="/" @click="closeMenu">Home</router-link>
+      <router-link to="/products" @click="closeMenu">Products</router-link>
+      <router-link to="/orders" @click="closeMenu">My Orders</router-link>
 
       <!-- Show login if not logged in -->
-      <router-link v-if="!isLoggedIn" to="/login">Login</router-link>
+      <router-link v-if="!isLoggedIn" to="/login" @click="closeMenu">Login</router-link>
 
       <!-- Show profile if logged in -->
-      <router-link v-else to="/profile">Profile</router-link>
+      <router-link v-else to="/profile" @click="closeMenu">Profile</router-link>
 
-      <router-link to="/cart">
+      <router-link to="/cart" @click="closeMenu">
         <img 
           src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhN3z4RCVbFBiEqeUi6SEh9jDhZz4oCYDu_dH6o1Dc4APt6yppeVOAsuU5L7C1E6ywRySNBmWkCRVQuApN4_CZjKhuXRnmMTx2pjIJgMDJoJ4Ol5ZR-FH3QRVZwDIbhf5TPOlxnvF7kgqg_vagMEUj1zoKwwRXEqOzuulMnz2YGyQUgqabcr6EWhIsqtmY/s1600/cart.png" 
           width="27px" 
@@ -27,29 +34,36 @@ export default {
   name: "Header",
   data() {
     return {
-      isLoggedIn: !!localStorage.getItem("token"), // ✅ set immediately
+      isLoggedIn: !!localStorage.getItem("token"),
+      menuOpen: false,
     };
   },
   methods: {
     checkLoginStatus() {
       this.isLoggedIn = !!localStorage.getItem("token");
     },
+    toggleMenu() {
+      this.menuOpen = !this.menuOpen;
+    },
+    closeMenu() {
+      this.menuOpen = false;
+    },
   },
   watch: {
     $route() {
-      this.checkLoginStatus(); // Update login status when route changes
+      this.checkLoginStatus();
+      this.closeMenu();
     },
   },
 };
 </script>
-
 
 <style scoped>
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 40px;
+  padding: 16px 20px;
   background-color: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: sticky;
@@ -58,7 +72,7 @@ export default {
 }
 
 .logo {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: bold;
   color: #ff4d4f;
 }
@@ -67,9 +81,20 @@ export default {
   color: #555;
 }
 
+/* Hide menu button on large screens */
+.menu-btn {
+  display: none;
+  font-size: 26px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #333;
+}
+
+/* Desktop nav */
 .nav {
   display: flex;
-  gap: 24px;
+  gap: 20px;
 }
 
 .nav a {
@@ -77,8 +102,7 @@ export default {
   font-weight: 500;
   text-decoration: none;
   position: relative;
-  padding-bottom: 4px;
-  margin-top: 3px;
+  padding: 8px 4px;
 }
 
 .nav a::after {
@@ -94,5 +118,37 @@ export default {
 
 .nav a:hover::after {
   width: 100%;
+}
+
+/* Mobile styles */
+@media (max-width: 768px) {
+  .menu-btn {
+    display: block;
+  }
+
+  .nav {
+    position: absolute;
+    top: 60px;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    width: 200px;
+    max-height: 0;
+    overflow: hidden;
+    gap: 16px;
+    padding: 0;
+    transition: max-height 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+
+  .nav.nav-open {
+    max-height: 300px;
+    padding: 16px;
+  }
+
+  .nav a {
+    padding: 10px 0;
+    font-size: 16px;
+  }
 }
 </style>

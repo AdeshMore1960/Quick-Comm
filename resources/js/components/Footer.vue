@@ -5,21 +5,24 @@
         <h3>QuickComm</h3>
         <p>Shopping made simple, secure, and fast.</p>
       </div>
+
       <div class="column">
         <h4>Explore</h4>
         <ul>
           <li><router-link to="/">Home</router-link></li>
           <li><router-link to="/products">Products</router-link></li>
-          <li><router-link to="/about">About</router-link></li>
-          <li><router-link to="/contact">Contact</router-link></li>
+          <li><router-link to="/">About</router-link></li>
+          <li><router-link to="/">Contact</router-link></li>
         </ul>
       </div>
+
       <div class="column">
         <h4>Contact</h4>
         <p>📧 support@quickcomm.com</p>
         <p>📞 +91 98765 43210</p>
       </div>
     </div>
+
     <div class="footer-bottom">
       &copy; 2025 QuickComm. Built with ❤️ in India.
     </div>
@@ -46,6 +49,11 @@ export default {
   flex-wrap: wrap;
   gap: 40px;
   margin-bottom: 20px;
+}
+
+.column {
+  flex: 1;
+  min-width: 220px; /* Prevents squishing */
 }
 
 .column h3,
@@ -79,5 +87,23 @@ export default {
   text-align: center;
   font-size: 13px;
   color: #666;
+  margin-top: 10px;
+}
+
+/* 📱 Mobile friendly layout */
+@media (max-width: 768px) {
+  .footer-columns {
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .column {
+    min-width: 100%;
+  }
+
+  .column ul {
+    padding: 0;
+  }
 }
 </style>

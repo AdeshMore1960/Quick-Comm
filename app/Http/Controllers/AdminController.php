@@ -11,6 +11,22 @@ use App\Models\Order;
 
 class AdminController extends Controller
 {
+    public function dashboardStats()
+    {
+        $totalUsers = User::count();
+        $totalProducts = Product::count();
+        $totalOrders = Order::count();
+        $totalRevenue = Order::sum('total_amount'); // Make sure you have `total_amount` in your orders table
+
+        return response()->json([
+            'total_users' => $totalUsers,
+            'total_products' => $totalProducts,
+            'total_orders' => $totalOrders,
+            'total_revenue' => $totalRevenue,
+        ]);
+    }
+
+
     public function listUsers()
     {
         $users = User::select(
@@ -40,6 +56,18 @@ class AdminController extends Controller
         $user = User::findOrFail($id);
         return response()->json($user);
     }
+
+    // Get all orders with user info
+    public function listOrders()
+    {
+        $orders = Order::with('user:id,name,email') // eager load user
+            ->select('id', 'customer_name', 'total_amount', 'payment_status', 'payment_method', 'created_at', 'user_id')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json($orders);
+    }
+
 
     public function updateUser(Request $request, $id)
     {
@@ -114,7 +142,6 @@ class AdminController extends Controller
     {
         return Product::orderBy('created_at', 'desc')->paginate(20);
     }
-
 
     // Store new product
     public function store(Request $request)

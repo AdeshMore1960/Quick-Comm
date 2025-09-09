@@ -7,7 +7,7 @@
                 <p>Success isn't always about greatness.It's about consistency . Consistency<br>hard work gains success.
                     Greatness
                     will come.</p>
-                <a href="" class="btn">Explore Now &#8594;</a>
+                <router-link to="/products" class="btn">Explore Now &#8594;</router-link>
             </div>
             <div class="col-2">
                 <img

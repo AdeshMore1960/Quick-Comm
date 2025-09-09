@@ -11,6 +11,10 @@
 
         <button type="submit">Login</button>
 
+        <p class="forgot-password">
+          <router-link to="/forgot-password">Forgot your password?</router-link>
+        </p>
+
         <p class="register-link">
           New to QuickComm? <router-link to="/register">Create an account</router-link>
         </p>
@@ -108,6 +112,23 @@ button:hover {
 .register-link a:hover {
   text-decoration: underline;
 }
+
+.forgot-password {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.forgot-password a {
+  color: #555;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+  color: #ff4d4f;
+}
+
 
 @keyframes fadeIn {
   from {

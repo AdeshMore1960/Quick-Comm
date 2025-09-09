@@ -13,6 +13,8 @@ use App\Http\Controllers\AdminController;
 */
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
@@ -28,18 +30,25 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // cart & orders
-    Route::get('/cart', [CartController::class, 'viewCart']);
-    Route::post('/cart', [CartController::class, 'addToCart']);
-    Route::delete('/cart/{id}', [CartController::class, 'removeFromCart']);
+    Route::get('/cart', [CartController::class, 'index']);
+    Route::post('/cart', [CartController::class, 'store']);
+    Route::put('/cart/{id}', [CartController::class, 'update']);
+    Route::delete('/cart/{id}', [CartController::class, 'destroy']);
+    Route::delete('/cart', [CartController::class, 'clear']);
 
     Route::post('/checkout', [OrderController::class, 'checkout']);
+    Route::post('/payment/{orderId}', [OrderController::class, 'processPayment']);
     Route::get('/orders', [OrderController::class, 'userOrders']);
+
 });
 
 /*
 | Admin (guarded)
 */
 Route::prefix('admin')->middleware(['auth:api','role:admin'])->group(function () {
+
+    Route::get('/dashboard', [AdminController::class, 'dashboardStats']);
+
     // products (admin)
     Route::get('/products', [AdminController::class, 'index']);
     Route::post('/products', [AdminController::class, 'store']);
@@ -56,7 +65,7 @@ Route::prefix('admin')->middleware(['auth:api','role:admin'])->group(function ()
     Route::post('/users/{id}/unban', [AdminController::class, 'unbanUser']);
 
     // orders ...
-    Route::get('/orders', [AdminController::class, 'listAllOrders']);
+    Route::get('/orders', [AdminController::class, 'listOrders']);
     Route::get('/orders/{id}', [AdminController::class, 'viewOrder']);
     Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
     Route::delete('/orders/{id}', [AdminController::class, 'deleteOrder']);
