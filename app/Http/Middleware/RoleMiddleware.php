@@ -9,7 +9,7 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, $role)
     {
-        $user = auth('api')->user();
+        $user = $request->user(); // uses guard from auth middleware
 
         if (! $user) {
             return response()->json(['message' => 'Unauthenticated'], 401);
@@ -20,6 +20,5 @@ class RoleMiddleware
         }
 
         return $next($request);
-
     }
 }

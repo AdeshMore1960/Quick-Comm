@@ -40,7 +40,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   name: "Orders",
@@ -53,9 +53,7 @@ export default {
   methods: {
     async fetchOrders() {
       try {
-        const res = await axios.get("/api/orders", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        });
+        const res = await api.get("/orders");
         this.orders = res.data;
       } catch (err) {
         console.error("❌ Failed to load orders:", err.response?.data || err.message);

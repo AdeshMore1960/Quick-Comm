@@ -44,7 +44,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   name: "Checkout",
@@ -70,7 +70,7 @@ export default {
   methods: {
     async fetchCart() {
       try {
-        const res = await axios.get("/api/cart", {
+        const res = await api.get("/cart", {
           headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         });
         this.cartItems = res.data.items;
@@ -80,8 +80,8 @@ export default {
     },
     async submitOrder() {
   try {
-    const res = await axios.post(
-      "/api/checkout",
+    const res = await api.post(
+      "/checkout",
       this.form,
       { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
     );

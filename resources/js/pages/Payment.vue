@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   name: "Payment",
@@ -76,32 +76,19 @@ export default {
       if (!this.orderId) return this.$router.push("/checkout");
 
       try {
-        const res = await axios.get(`/api/orders`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        });
-
-        const order = res.data.find((o) => o.id == this.orderId);
-
-        if (order) {
-          this.totalAmount = order.total_amount;
-        } else {
-          alert("⚠️ Order not found.");
-          this.$router.push("/checkout");
-        }
+        const res = await api.get(`/orders/${this.orderId}`);
+        this.totalAmount = res.data.total_amount;
       } catch (err) {
         console.error("❌ Failed to load order:", err.response?.data || err.message);
         alert("Unable to fetch order. Please login again.");
         this.$router.push("/login");
       }
     }
+
     ,
     async processPayment() {
       try {
-        await axios.post(
-          `/api/payment/${this.orderId}`,
-          { method: this.selectedMethod },
-          { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
-        );
+        await api.post(`/payment/${this.orderId}`, { method: this.selectedMethod });
         alert("✅ Payment successful!");
         this.$router.push("/orders");
       } catch (err) {

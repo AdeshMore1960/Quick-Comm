@@ -4,7 +4,7 @@
 
 
   <div class="product-details-page" v-if="loaded && product">
-    
+
 
     <div class="product-layout">
       <!-- Left: Gallery -->
@@ -129,7 +129,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import api from "../axios";
 
 export default {
   name: 'ProductDetails',
@@ -199,9 +199,7 @@ export default {
     async fetchProduct() {
       try {
         const id = this.$route.params.id;
-        const { data } = await axios.get(
-          `http://127.0.0.1:8000/api/products/${id}`
-        );
+        const { data } = await api.get(`/products/${id}`);
         this.product = data;
       } catch (err) {
         console.error('Failed to load product', err);
@@ -210,16 +208,14 @@ export default {
     },
     prepareGallery() {
       const base = this.product?.image ? [this.product.image] : [];
-      this.galleryImages = [...new Set(base)];
+      const gallery = Array.isArray(this.product.gallery) ? this.product.gallery : [];
+      this.galleryImages = [...new Set([...base, ...gallery])];
       this.currentImage = this.galleryImages[0] || '';
     },
     async fetchRelated() {
       try {
         const params = { category_id: this.product.category_id, page: 1 };
-        const { data } = await axios.get(
-          'http://127.0.0.1:8000/api/products',
-          { params }
-        );
+        const { data } = await api.get('/products', { params });
         this.related = (data?.data || [])
           .filter((p) => p.id !== this.product.id)
           .slice(0, 8);
@@ -247,13 +243,7 @@ export default {
           product_id: this.product.id,
           quantity: this.quantity,
         };
-        const { data } = await axios.post(
-          'http://127.0.0.1:8000/api/cart',
-          payload,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+        const { data } = await api.post('/cart', payload);
         this.toastOk(data.message || 'Added to cart');
       } catch (err) {
         console.error('Add to cart failed', err);

@@ -139,7 +139,7 @@ button:hover {
 </style>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   data() {
@@ -154,7 +154,7 @@ export default {
   methods: {
     async handleRegister() {
       try {
-        const response = await axios.post("/api/register", {
+        const response = await api.post("/register", {
           name: this.name,
           email: this.email,
           password: this.password,

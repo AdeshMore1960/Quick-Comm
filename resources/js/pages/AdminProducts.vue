@@ -109,6 +109,7 @@
 <script>
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import AdminHeader from '@/components/AdminHeader.vue'
+import api from "../axios";
 
 export default {
   components: { AdminSidebar, AdminHeader },
@@ -211,12 +212,10 @@ export default {
   methods: {
     async fetchProducts() {
       try {
-        const res = await fetch('/api/admin/products', {
-          headers: this.getAuthHeaders()
-        })
-        if (!res.ok) throw new Error('Failed to fetch products')
-
-        const data = await res.json()
+        const res = await api.get("/admin/products", {
+          headers: this.getAuthHeaders(),
+        });
+        const data = res.data;
 
         // Map API snake_case → camelCase
         this.products = (data.data || []).map(p => ({
@@ -264,29 +263,17 @@ export default {
     },
     async submitForm() {
       try {
-        const method = this.form.id ? 'PUT' : 'POST'
         const url = this.form.id
-          ? `/api/admin/products/${this.form.id}`
-          : '/api/admin/products'
-
+          ? `/admin/products/${this.form.id}`
+          : "/admin/products";
         const payload = {
           ...this.form,
           category_id: this.form.categoryId,
-          subcategory_id: this.form.subcategoryId
-        }
-
-        const res = await fetch(url, {
-          method,
-          headers: {
-            ...this.getAuthHeaders(),
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        })
-
-        const result = await res.json()
-        if (!res.ok) throw new Error(result.message || 'Failed to save product')
+          subcategory_id: this.form.subcategoryId,
+        };
+        const res = this.form.id
+          ? await api.put(url, payload, { headers: this.getAuthHeaders() })
+          : await api.post(url, payload, { headers: this.getAuthHeaders() });
 
         await this.fetchProducts()
         this.closeForm()
@@ -300,11 +287,10 @@ export default {
       if (!confirm('Are you sure you want to delete this product?')) return
 
       try {
-        const res = await fetch(`/api/admin/products/${id}`, {
-          method: 'DELETE',
-          headers: this.getAuthHeaders()
-        })
-        if (!res.ok) throw new Error('Failed to delete product')
+        await api.delete(`/admin/products/${id}`, {
+          headers: this.getAuthHeaders(),
+        });
+
         await this.fetchProducts()
       } catch (err) {
         console.error(err)

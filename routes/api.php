@@ -7,6 +7,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminAdController;
+use App\Http\Controllers\AdController;
 
 /*
 | Public
@@ -18,11 +20,16 @@ Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword'])
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
+// Public ad endpoints
+Route::get('/ads/banners', [\App\Http\Controllers\AdController::class, 'banners']);
+Route::get('/ads/promoted', [\App\Http\Controllers\AdController::class, 'promoted']);
+Route::post('/ads/{id}/click', [\App\Http\Controllers\AdController::class, 'click']);
+
+
 /*
 | Authenticated user
 */
 Route::middleware('auth:api')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
 
     // user profile
     Route::get('/profile', [UserController::class, 'profile']);
@@ -39,6 +46,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/checkout', [OrderController::class, 'checkout']);
     Route::post('/payment/{orderId}', [OrderController::class, 'processPayment']);
     Route::get('/orders', [OrderController::class, 'userOrders']);
+    Route::get('/orders/{id}', [OrderController::class, 'showOrder']);
 
 });
 
@@ -69,4 +77,13 @@ Route::prefix('admin')->middleware(['auth:api','role:admin'])->group(function ()
     Route::get('/orders/{id}', [AdminController::class, 'viewOrder']);
     Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
     Route::delete('/orders/{id}', [AdminController::class, 'deleteOrder']);
+
+    // ads
+    Route::get('/ads', [AdminAdController::class, 'index']);
+    Route::post('/ads', [AdminAdController::class, 'store']);
+    Route::get('/ads/{id}', [AdminAdController::class, 'show']);
+    Route::put('/ads/{id}', [AdminAdController::class, 'update']);
+    Route::delete('/ads/{id}', [AdminAdController::class, 'destroy']);
+    Route::post('/ads/{id}/activate', [AdminAdController::class, 'activate']);
+    Route::post('/ads/{id}/deactivate', [AdminAdController::class, 'deactivate']);
 });

@@ -79,14 +79,14 @@
             <!-- Submit -->
             <div class="buttons">
                 <button type="submit" class="btn-submit">Save Changes</button>
-                <button @click="handleLogout" class="btn-submit">Logout</button>
+                <button type="button" @click="handleLogout" class="btn-submit">Logout</button>
             </div>
         </form>
     </div>
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
     name: "Profile",
@@ -114,9 +114,7 @@ export default {
     methods: {
         async fetchProfile() {
             try {
-                const res = await axios.get("http://localhost:8000/api/profile", {
-                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-                });
+                const res = await api.get("/profile");
 
                 // Fill the form with data from backend
                 this.form = {
@@ -140,31 +138,34 @@ export default {
         },
         async updateProfile() {
             try {
-                await axios.put("http://localhost:8000/api/profile", this.form, {
-                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-                });
+                // Copy form data
+                const payload = { ...this.form };
+
+                // Remove password fields if they are empty
+                if (!payload.password) {
+                    delete payload.password;
+                    delete payload.password_confirmation;
+                }
+
+                await api.put("/profile", payload);
                 alert("Profile updated successfully!");
             } catch (error) {
                 console.error("Update failed", error.response?.data || error);
-                alert("Failed to update profile!");
+                alert(error.response?.data?.message || "Failed to update profile!");
             }
         },
         async handleLogout() {
             try {
-                await axios.post(
-                    "http://localhost:8000/api/logout",
-                    {},
-                    {
-                        headers: {
-                            Authorization: `Bearer ${localStorage.getItem("token")}`,
-                        },
-                    }
-                );
+                await api.post("/logout");
             } catch (error) {
                 console.error("Logout failed", error);
             } finally {
+                // Clear all stored auth info
                 localStorage.removeItem("token");
                 localStorage.removeItem("role");
+                localStorage.removeItem("user");
+
+                // Redirect
                 this.$router.push("/login");
             }
         },

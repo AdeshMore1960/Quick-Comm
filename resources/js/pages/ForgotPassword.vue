@@ -20,7 +20,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   name: "ForgotPassword",
@@ -37,9 +37,7 @@ export default {
       this.error = "";
 
       try {
-        const res = await axios.post("http://localhost:8000/api/forgot-password", {
-          email: this.email,
-        });
+        const res = await api.post("/forgot-password", { email: this.email });
         this.message = res.data.message;
       } catch (err) {
         this.error = err.response?.data?.message || "Something went wrong.";

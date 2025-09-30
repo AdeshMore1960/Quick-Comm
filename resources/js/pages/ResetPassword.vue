@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   name: "ResetPassword",
@@ -55,7 +55,7 @@ export default {
 
       try {
         const token = this.$route.params.token; // token from URL
-        await axios.post(`http://localhost:8000/api/reset-password/${token}`, {
+        await api.post(`/reset-password/${token}`, {
           password: this.password,
           password_confirmation: this.confirmPassword,
         });

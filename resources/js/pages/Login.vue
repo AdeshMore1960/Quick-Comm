@@ -144,7 +144,7 @@ button:hover {
 </style>
 
 <script>
-import axios from 'axios';
+import api from "../axios";
 
 export default {
   name: "Login",
@@ -162,26 +162,25 @@ export default {
       this.error = "";
 
       try {
-        const response = await axios.post("http://localhost:8000/api/login", {
+        const response = await api.post("/login", {
           email: this.email,
           password: this.password
         });
 
-        const token = response.data.token;
-        const role = response.data.role;
+        const { token, user } = response.data; // backend should send { token, user }
 
+        // Save token + user in localStorage
         localStorage.setItem("token", token);
-        localStorage.setItem("role", role);
+        localStorage.setItem("user", JSON.stringify(user));
 
         // Redirect based on role
-        if (role === "admin") {
+        if (user.role === "admin") {
           this.$router.push("/admin/dashboard");
         } else {
           this.$router.push("/products");
         }
-
       } catch (err) {
-        if (err.response && err.response.data && err.response.data.message) {
+        if (err.response?.data?.message) {
           this.error = err.response.data.message;
         } else {
           this.error = "Login failed. Please try again.";
@@ -190,7 +189,6 @@ export default {
         this.loading = false;
       }
     }
-
   }
 };
 </script>

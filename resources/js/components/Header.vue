@@ -30,17 +30,38 @@
 </template>
 
 <script>
+function getStoredUser() {
+  try {
+    const saved = localStorage.getItem("user");
+
+    // Protect against null, empty, or the literal string "undefined"/"null"
+    if (!saved || saved === "undefined" || saved === "null") {
+      return null;
+    }
+
+    return JSON.parse(saved);
+  } catch (e) {
+    console.warn("Invalid user data in localStorage", e);
+    return null;
+  }
+}
+
 export default {
   name: "Header",
   data() {
     return {
-      isLoggedIn: !!localStorage.getItem("token"),
+      user: getStoredUser(),
       menuOpen: false,
     };
   },
+  computed: {
+    isLoggedIn() {
+      return !!this.user;
+    },
+  },
   methods: {
     checkLoginStatus() {
-      this.isLoggedIn = !!localStorage.getItem("token");
+      this.user = getStoredUser();
     },
     toggleMenu() {
       this.menuOpen = !this.menuOpen;
@@ -57,6 +78,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .header {

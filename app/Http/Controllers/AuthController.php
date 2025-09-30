@@ -35,21 +35,27 @@ class AuthController extends Controller
             'email' => $request->email, 
             'password' => Hash::make($request->password), 
             'role' => 'user'
-         ]); 
+        ]); 
 
-         Mail::to($user->email)->send(new WelcomeMail($user));
- 
-         // If you have JWT auth 
-         $token = auth('api')->login($user); 
-         
-         return response()->json([ 
+        // ✅ Try sending mail but don’t break if it fails
+        try {
+            Mail::to($user->email)->send(new WelcomeMail($user));
+        } catch (\Exception $e) {
+            \Log::error('Failed to send WelcomeMail: ' . $e->getMessage());
+            // optional: return warning in response
+        }
+
+        // If you have JWT auth 
+        $token = auth('api')->login($user); 
+        
+        return response()->json([ 
             'message' => 'User registered successfully', 
             'user' => $user, 
             'token' => $token, 
             'token_type' => 'bearer', 
             'expires_in' => auth('api')->factory()->getTTL() * 60 
         ], 201); 
-    } 
+    }
 
 
     public function login(Request $request)
@@ -68,9 +74,10 @@ class AuthController extends Controller
             'token' => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('api')->factory()->getTTL() * 60,
-            'role' => $user->role // <-- send role to frontend
+            'user' => $user  // ✅ send full user object
         ]);
     }
+
 
     public function forgotPassword(Request $request)
     {

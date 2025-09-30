@@ -120,6 +120,7 @@
 
 <script>
 import AdminSidebar from "@/components/AdminSidebar.vue";
+import api from "../axios";
 
 export default {
   components: { AdminSidebar },
@@ -140,12 +141,11 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch("http://localhost:8000/api/admin/users", {
-          headers: { Authorization: `Bearer ${token}` }
+        const res = await api.get("/admin/users", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         });
-        if (!res.ok) throw new Error("Failed to fetch users");
-        this.users = await res.json();
+        this.users = res.data;
+
       } catch (err) {
         this.error = err.message;
       } finally {
@@ -158,45 +158,33 @@ export default {
     },
     async deleteUser(id) {
       if (!confirm("Are you sure you want to delete this user?")) return;
-      const token = localStorage.getItem("token");
-      await fetch(`http://localhost:8000/api/admin/users/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
+      await api.delete(`/admin/users/${id}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       this.fetchUsers();
     },
     async banUser(id) {
-      const token = localStorage.getItem("token");
-      await fetch(`http://localhost:8000/api/admin/users/${id}/ban`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` }
+      await api.post(`/admin/users/${id}/ban`, {}, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       this.fetchUsers();
     },
+
     async unbanUser(id) {
-      const token = localStorage.getItem("token");
-      await fetch(`http://localhost:8000/api/admin/users/${id}/unban`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` }
+      await api.post(`/admin/users/${id}/unban`, {}, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       this.fetchUsers();
     },
+
     async updateUser() {
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:8000/api/admin/users/${this.selectedUser.id}`, {
-          method: "PUT",
+        const res = await api.put(`/admin/users/${this.selectedUser.id}`, this.selectedUser, {
           headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
-          body: JSON.stringify(this.selectedUser)
         });
-
-        if (!res.ok) throw new Error("Failed to update user");
-
-        const data = await res.json();
-        alert(data.message);
+        alert(res.data.message);
         this.showModal = false; // close modal
         this.fetchUsers();      // refresh users
       } catch (err) {
@@ -428,6 +416,7 @@ export default {
   color: #444;
   border: 1px solid #ddd;
 }
+
 .modal-buttons button[type="button"]:hover {
   background: #ebebeb;
 }
@@ -437,6 +426,7 @@ export default {
   background: linear-gradient(90deg, #ff4d4f, #ff7875);
   color: #fff;
 }
+
 .modal-buttons button[type="submit"]:hover {
   background: linear-gradient(90deg, #e5393d, #ff4d4f);
 }
@@ -447,10 +437,10 @@ export default {
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 </style>

@@ -33,7 +33,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
 
 export default {
   name: "Cart",
@@ -51,7 +51,7 @@ export default {
           this.cartItems = [];
           return;
         }
-        const response = await axios.get("http://127.0.0.1:8000/api/cart", {
+        const response = await api.get("/cart", {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -73,8 +73,8 @@ export default {
       const item = this.cartItems[index];
       const token = localStorage.getItem("token");
       try {
-        await axios.put(
-          `http://127.0.0.1:8000/api/cart/${item.id}`,
+        await api.put(
+          `/cart/${item.id}`,
           { quantity: item.quantity + 1 },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -89,8 +89,8 @@ export default {
       if (item.quantity <= 1) return;
       const token = localStorage.getItem("token");
       try {
-        await axios.put(
-          `http://127.0.0.1:8000/api/cart/${item.id}`,
+        await api.put(
+          `/cart/${item.id}`,
           { quantity: item.quantity - 1 },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -104,7 +104,7 @@ export default {
       const item = this.cartItems[index];
       const token = localStorage.getItem("token");
       try {
-        await axios.delete(`http://127.0.0.1:8000/api/cart/${item.id}`, {
+        await api.delete(`/cart/${item.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         this.fetchCart();

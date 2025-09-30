@@ -100,4 +100,11 @@ class OrderController extends Controller
         $user = Auth::user();
         return response()->json(Order::where('user_id', $user->id)->latest()->get());
     }
+
+    public function showOrder($id) {
+        $user = Auth::user();
+        $order = Order::where('id', $id)->where('user_id', $user->id)->firstOrFail();
+        return response()->json($order);
+    }
+
 }

@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";  // adjust relative path
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import AdminHeader from '@/components/AdminHeader.vue'
 import AdminCard from '@/components/AdminCard.vue'
@@ -41,7 +41,7 @@ export default {
   },
   async mounted() {
     try {
-      const res = await axios.get("http://localhost:8000/api/admin/dashboard", {
+      const res = await api.get("/admin/dashboard", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('token')}`
         }

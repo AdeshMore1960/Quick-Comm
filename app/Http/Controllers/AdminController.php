@@ -1,5 +1,9 @@
 <?php
 
+/*
+ | The AdminController class in PHP Laravel handles various CRUD operations
+ | for users, orders, and products in an application.
+ */
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -178,17 +182,18 @@ class AdminController extends Controller
     {
         $product = Product::findOrFail($id);
 
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'image' => 'required|string',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|integer',
-            'subcategory_id' => 'required|integer',
-            'specifications' => 'nullable|array',
-            'rating' => 'nullable|numeric|min:0|max:5',
-        ]);
+$data = $request->validate([
+    'name' => 'sometimes|string|max:255',
+    'image' => 'sometimes|string',
+    'description' => 'sometimes|nullable|string',
+    'price' => 'sometimes|numeric|min:0',
+    'stock' => 'sometimes|integer|min:0',
+    'category_id' => 'sometimes|integer|exists:categories,id',
+    'subcategory_id' => 'sometimes|integer|exists:subcategories,id',
+    'specifications' => 'sometimes|nullable|array',
+    'rating' => 'sometimes|numeric|min:0|max:5',
+]);
+
 
         $product->update($data);
 
@@ -206,5 +211,27 @@ class AdminController extends Controller
 
         return response()->json(['message' => 'Product deleted successfully']);
     }
+
+    public function viewOrder($id)
+{
+    $order = Order::with('user', 'items')->findOrFail($id);
+    return response()->json($order);
+}
+
+public function updateOrderStatus(Request $request, $id)
+{
+    $order = Order::findOrFail($id);
+    $data = $request->validate(['status' => 'required|string']); // refine as needed
+    $order->update(['status' => $data['status']]);
+    return response()->json(['message' => 'Order status updated', 'order' => $order]);
+}
+
+public function deleteOrder($id)
+{
+    $order = Order::findOrFail($id);
+    $order->delete();
+    return response()->json(['message' => 'Order deleted']);
+}
+
 
 }

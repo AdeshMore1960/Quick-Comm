@@ -6,6 +6,7 @@
       <li><router-link to="/admin/products">Products</router-link></li>
       <li><router-link to="/admin/orders">Orders</router-link></li>
       <li><router-link to="/admin/users">Users</router-link></li>
+      <li><router-link to="/admin/ads">Ads</router-link></li>
       <li><a href="#" @click.prevent="logout">Logout</a></li>
     </ul>
   </div>
@@ -15,13 +16,12 @@
 export default {
   methods: {
     logout() {
-      // Remove token & role from localStorage
       localStorage.removeItem("token");
+      localStorage.removeItem("user");
       localStorage.removeItem("role");
-
-      // Redirect to login
       this.$router.push("/login");
     }
+
   }
 };
 </script>

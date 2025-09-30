@@ -5,7 +5,7 @@
     <p>Hello {{ $user->name }},</p>
     <p>You requested to reset your password. Click the link below:</p>
     <p>
-        <a href="{{ url('/reset-password/'.$token) }}">
+        <a href="{{ config('app.url') }}/reset-password/{{ $token }}">
             Reset Password
         </a>
     </p>

@@ -23,8 +23,52 @@ class Product extends Model
         'rating' => 'float',
     ];
 
-    public function cartItems()
+    /**
+     * All ads for this product.
+     */
+    public function ads()
     {
-        return $this->hasMany(CartItem::class);
+        return $this->hasMany(\App\Models\Ad::class);
     }
+
+    /**
+     * Active ad relation (returns one ad — highest priority/bid).
+     * This is a computed helper, not a true relation.
+     */
+    public function activeAd()
+    {
+        return $this->hasOne(\App\Models\Ad::class)
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
+            })
+            ->orderByDesc('priority')
+            ->orderByDesc('bid');
+    }
+
+    /**
+     * (Optional) Helper to directly get the active ad model (one-liner).
+     */
+    public function getTopActiveAdAttribute()
+    {
+        return $this->ads()
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
+            })
+            ->orderByDesc('priority')
+            ->orderByDesc('bid')
+            ->first();
+    }
+
+    /**
+     * Example usage: $product->top_active_ad
+     */
+    protected $appends = ['top_active_ad'];
 }

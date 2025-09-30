@@ -2,9 +2,11 @@ import './bootstrap';
 import { createApp } from 'vue';
 import App from './App.vue';
 import router from './router';
-import axios from "axios";
+import api from './axios'; // ✅ import centralized axios
 
-axios.defaults.baseURL = "http://localhost:8000"; // Laravel backend
-axios.defaults.withCredentials = true; 
 
-createApp(App).use(router).mount('#app');
+// Optional: make available globally
+const app = createApp(App);
+app.config.globalProperties.$api = api;
+
+app.use(router).mount('#app');

@@ -46,7 +46,8 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../axios";
+
 import AdminSidebar from "@/components/AdminSidebar.vue";
 import AdminHeader from "@/components/AdminHeader.vue";
 
@@ -63,7 +64,7 @@ export default {
   },
   async mounted() {
     try {
-      const res = await axios.get("http://localhost:8000/api/admin/orders", {
+      const res = await api.get("/admin/orders", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`
         }
