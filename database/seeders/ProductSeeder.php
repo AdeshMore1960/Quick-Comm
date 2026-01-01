@@ -244,12 +244,17 @@ class ProductSeeder extends Seeder
                 }
             }
 
+            $randomSeller = \App\Models\User::where('role', 'seller')->inRandomOrder()->first()->id;
+
+
             Product::create([
                 'name' => $name,
                 'image' => $faker->randomElement($subcat['images']),
                 'description' => $faker->randomElement($subcat['descriptions']),
                 'price' => $faker->numberBetween($subcat['price'][0], $subcat['price'][1]),
                 'stock' => $faker->numberBetween(5, 100),
+                //'seller_id' => 1,
+                'seller_id' => $randomSeller,     
                 'category_id' => $categoryId,
                 'subcategory_id' => $subcategoryId,
                 'specifications' => json_encode($specs),

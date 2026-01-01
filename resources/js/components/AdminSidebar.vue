@@ -4,6 +4,7 @@
     <ul>
       <li><router-link to="/admin/dashboard">Dashboard</router-link></li>
       <li><router-link to="/admin/products">Products</router-link></li>
+      <li><router-link to="/admin/seller-request">Seller Request</router-link></li>
       <li><router-link to="/admin/orders">Orders</router-link></li>
       <li><router-link to="/admin/users">Users</router-link></li>
       <li><router-link to="/admin/ads">Ads</router-link></li>

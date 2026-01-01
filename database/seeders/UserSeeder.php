@@ -69,5 +69,24 @@ class UserSeeder extends Seeder
             'address' => '456 User Avenue',
             'profile_image' => null,
         ]);
+
+        // Seller
+        User::create([
+            'name' => 'Seller',
+            'email' => 'seller@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'seller',
+            'is_main_admin' => false,
+            'is_banned' => false,
+            'phone' => '9898989898',
+            'gender' => 'male',
+            'dob' => '1998-09-10',
+            'country' => 'India',
+            'state' => 'Maharashtra',
+            'city' => 'Pune',
+            'postal_code' => '413102',
+            'address' => '456 User Avenue',
+            'profile_image' => null,
+        ]);
     }
 }

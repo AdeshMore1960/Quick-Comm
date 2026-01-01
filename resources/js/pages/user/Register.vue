@@ -19,6 +19,12 @@
         <input type="password" id="confirmPassword" v-model="confirmPassword" />
         <p v-if="errors.password_confirmation" class="error">{{ errors.password_confirmation[0] }}</p>
 
+        <label>Register As:</label>
+        <select v-model="role">
+          <option value="user">User</option>
+          <option value="seller">Seller</option>
+        </select>
+
         <button type="submit">Register</button>
 
         <p class="login-link">
@@ -73,6 +79,14 @@ label {
 }
 
 input {
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: 0.3s ease;
+}
+
+select{
   padding: 10px 14px;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -139,7 +153,7 @@ button:hover {
 </style>
 
 <script>
-import api from "../axios";
+import api from "../../axios";
 
 export default {
   data() {
@@ -158,7 +172,8 @@ export default {
           name: this.name,
           email: this.email,
           password: this.password,
-          password_confirmation: this.confirmPassword
+          password_confirmation: this.confirmPassword,
+          role: this.role
         });
 
         if (response.status === 201 || response.status === 200) {

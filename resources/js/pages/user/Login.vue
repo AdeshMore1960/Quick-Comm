@@ -144,7 +144,7 @@ button:hover {
 </style>
 
 <script>
-import api from "../axios";
+import api from "../../axios";
 
 export default {
   name: "Login",
@@ -176,6 +176,9 @@ export default {
         // Redirect based on role
         if (user.role === "admin") {
           this.$router.push("/admin/dashboard");
+        } 
+         else if (user.role === "seller") {
+          this.$router.push("/seller/dashboard");
         } else {
           this.$router.push("/products");
         }

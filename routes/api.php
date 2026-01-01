@@ -9,10 +9,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminAdController;
 use App\Http\Controllers\AdController;
+use App\Http\Controllers\SellerController;
 
-/*
-| Public
-*/
+
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
@@ -57,7 +56,11 @@ Route::prefix('admin')->middleware(['auth:api','role:admin'])->group(function ()
 
     Route::get('/dashboard', [AdminController::class, 'dashboardStats']);
 
-    // products (admin)
+    // 🔥 SELLER PRODUCT REQUESTS
+    Route::get('/product-requests', [AdminController::class, 'sellerProductRequests']);
+    Route::put('/product-requests/{id}/status', [AdminController::class, 'updateRequestStatus']);
+
+    // products
     Route::get('/products', [AdminController::class, 'index']);
     Route::post('/products', [AdminController::class, 'store']);
     Route::get('/products/{id}', [AdminController::class, 'show']);
@@ -72,7 +75,7 @@ Route::prefix('admin')->middleware(['auth:api','role:admin'])->group(function ()
     Route::post('/users/{id}/ban', [AdminController::class, 'banUser']);
     Route::post('/users/{id}/unban', [AdminController::class, 'unbanUser']);
 
-    // orders ...
+    // orders
     Route::get('/orders', [AdminController::class, 'listOrders']);
     Route::get('/orders/{id}', [AdminController::class, 'viewOrder']);
     Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
@@ -86,4 +89,30 @@ Route::prefix('admin')->middleware(['auth:api','role:admin'])->group(function ()
     Route::delete('/ads/{id}', [AdminAdController::class, 'destroy']);
     Route::post('/ads/{id}/activate', [AdminAdController::class, 'activate']);
     Route::post('/ads/{id}/deactivate', [AdminAdController::class, 'deactivate']);
+});
+
+
+/*
+| Seller
+*/
+Route::prefix('seller')->middleware(['auth:api','role:seller'])->group(function () {
+
+    // Dashboard / overview
+    Route::get('/dashboard', [SellerController::class, 'myRequests']); // optional summary
+
+    // Product Requests
+    Route::post('/product-request', [SellerController::class, 'raiseRequest']);
+    Route::get('/product-requests', [SellerController::class, 'myRequests']);
+    Route::get('/product-request/{id}', [SellerController::class, 'viewRequest']);
+    Route::post('/product-request/{id}/message', [SellerController::class, 'sendMessage']);
+
+    // Profile
+    Route::get('/profile', [SellerController::class, 'getProfile']);
+    Route::post('/update-profile', [SellerController::class, 'updateProfile']);
+
+    // Orders
+    Route::get('/orders', [SellerController::class, 'getOrders']);
+    Route::put('/orders/{id}/status', [SellerController::class, 'updateOrderStatus']);
+
+    Route::get('/earnings' , [SellerController::class, 'earnings']);
 });

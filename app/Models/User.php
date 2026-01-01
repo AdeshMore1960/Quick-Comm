@@ -53,4 +53,26 @@ class User extends Authenticatable implements JWTSubject
     {
         return [];
     }
+
+    public function productRequests()
+    {
+        return $this->hasMany(ProductRequest::class, 'seller_id');
+    }
+
+    public function requestMessages()
+    {
+        return $this->hasMany(RequestMessage::class, 'user_id');
+    }
+
+    public function sellerProfile()
+    {
+        return $this->hasOne(SellerProfile::class);
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'seller_id');
+    }
+
+
 }

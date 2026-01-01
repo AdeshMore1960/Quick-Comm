@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import api from "../axios";  // adjust relative path
+import api from "../../axios"; // adjust relative path
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import AdminHeader from '@/components/AdminHeader.vue'
 import AdminCard from '@/components/AdminCard.vue'

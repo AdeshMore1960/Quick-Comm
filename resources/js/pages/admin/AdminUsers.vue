@@ -120,7 +120,7 @@
 
 <script>
 import AdminSidebar from "@/components/AdminSidebar.vue";
-import api from "../axios";
+import api from "../../axios";
 
 export default {
   components: { AdminSidebar },

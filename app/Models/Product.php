@@ -7,16 +7,27 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     protected $fillable = [
-        'name',
-        'image',
-        'description',
-        'price',
-        'stock',
-        'category_id',
-        'subcategory_id',
-        'specifications',
-        'rating',
-    ];
+    'name',
+    'image',
+    'description',
+    'price',
+    'stock',
+    'seller_id',
+    'category_id',
+    'subcategory_id',
+    'specifications',
+    'rating',
+    'status',
+    'source',
+];
+
+
+    public function seller()
+{
+    return $this->belongsTo(User::class, 'seller_id');
+}
+
+
 
     protected $casts = [
         'specifications' => 'array',
@@ -66,6 +77,12 @@ class Product extends Model
             ->orderByDesc('bid')
             ->first();
     }
+
+   public function request()
+    {
+        return $this->hasOne(ProductRequest::class, 'product_id');
+    }
+
 
     /**
      * Example usage: $product->top_active_ad

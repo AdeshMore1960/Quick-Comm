@@ -19,7 +19,7 @@ export default {
   components: { Header, Footer },
   computed: {
     isAdminRoute() {
-      return this.$route.path.startsWith('/admin')
+      return this.$route.path.startsWith('/admin')|| this.$route.path.startsWith('/seller')
     }
   }
 }

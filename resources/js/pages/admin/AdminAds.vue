@@ -117,7 +117,7 @@
 <script>
 import AdminSidebar from '@/components/AdminSidebar.vue'
 import AdminHeader from "@/components/AdminHeader.vue";
-import api from "../axios";
+import api from "../../axios";
 
 export default {
   name: 'AdminAds',
