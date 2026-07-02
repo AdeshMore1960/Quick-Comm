@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -34,28 +35,38 @@ class CartController extends Controller
             'quantity'   => 'required|integer|min:1',
         ]);
 
-        $product = Product::findOrFail($data['product_id']);
+        $cartItem = DB::transaction(function () use ($data) {
+            // Lock the existing row (if any) to prevent duplicate inserts under concurrent requests
+            $cartItem = CartItem::where('user_id', Auth::id())
+                ->where('product_id', $data['product_id'])
+                ->lockForUpdate()
+                ->first();
 
-        if ($product->stock < $data['quantity']) {
-            return response()->json(['message' => 'Not enough stock available'], 400);
-        }
+            $product = Product::findOrFail($data['product_id']);
 
-        $cartItem = CartItem::where('user_id', Auth::id())
-            ->where('product_id', $data['product_id'])
-            ->first();
+            if ($cartItem) {
+                $newQuantity = $cartItem->quantity + $data['quantity'];
 
-        if ($cartItem) {
-            // If already in cart, update quantity
-            $cartItem->quantity += $data['quantity'];
-            $cartItem->save();
-        } else {
-            // Create new cart item
-            $cartItem = CartItem::create([
-                'user_id'    => Auth::id(),
-                'product_id' => $data['product_id'],
-                'quantity'   => $data['quantity'],
-            ]);
-        }
+                if ($product->stock < $newQuantity) {
+                    abort(400, 'Not enough stock available');
+                }
+
+                $cartItem->quantity = $newQuantity;
+                $cartItem->save();
+            } else {
+                if ($product->stock < $data['quantity']) {
+                    abort(400, 'Not enough stock available');
+                }
+
+                $cartItem = CartItem::create([
+                    'user_id'    => Auth::id(),
+                    'product_id' => $data['product_id'],
+                    'quantity'   => $data['quantity'],
+                ]);
+            }
+
+            return $cartItem;
+        });
 
         return response()->json(['message' => 'Product added to cart', 'item' => $cartItem]);
     }

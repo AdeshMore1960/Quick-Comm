@@ -15,7 +15,7 @@ class AdController extends Controller
 {
     $now = Carbon::now()->toDateTimeString();
 
-    $banners = Ad::where('type', 'banner')
+        $banners = Ad::where('type', 'banner')
         ->where('is_active', true)
         ->where(function ($q) use ($now) {
             $q->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
@@ -27,6 +27,22 @@ class AdController extends Controller
         ->orderByDesc('bid')
         ->take(10) // <— only fetch 10
         ->get();
+
+        // Fallback: if there is no currently live banner, show upcoming active banners
+        // so the home page does not look broken/empty.
+        if ($banners->isEmpty()) {
+            $banners = Ad::where('type', 'banner')
+                ->where('is_active', true)
+                ->where(function ($q) use ($now) {
+                    $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
+                })
+                ->orderByRaw('CASE WHEN starts_at IS NULL THEN 0 ELSE 1 END')
+                ->orderBy('starts_at')
+                ->orderByDesc('priority')
+                ->orderByDesc('bid')
+                ->take(10)
+                ->get();
+        }
 
     return response()->json($banners);
 }

@@ -36,8 +36,8 @@
                 v-if="b.product_id || b.target_url"
                 :href="safeTarget(b)"
                 class="btn-buy"
-                target="_blank"
-                rel="noopener noreferrer"
+                :target="isExternal(safeTarget(b)) ? '_blank' : null"
+                :rel="isExternal(safeTarget(b)) ? 'noopener noreferrer' : null"
                 @click="trackClick(b)"
               >
                 Buy Now →
@@ -104,25 +104,24 @@ export default {
   },
   methods: {
     async fetchBanners() {
-  try {
-    const res = await api.get('/ads/banners');
-    this.banners = (res.data || []).map(b => ({
-      id: b.id,
-      title: b.title || '',
-      tagline: b.tagline || '',
-      image: b.image || '',
-      product_id: b.product_id || null,
-      target_url: b.target_url || '',
-      offer_price: b.offer_price ?? b.offerPrice ?? null,
-      price: b.price ?? null,
-      ends_at: b.ends_at || null,
-      raw: b
-    }));
-    console.log('banners fetched', this.banners); // <— put it here
-  } catch (err) {
-    console.error('Failed to load banners', err);
-  }
-},
+      try {
+        const res = await api.get('/ads/banners');
+        this.banners = (res.data || []).map((b) => ({
+          id: b.id,
+          title: b.title || '',
+          tagline: b.tagline || '',
+          image: b.image || '',
+          product_id: b.product_id || null,
+          target_url: b.target_url || '',
+          offer_price: b.offer_price ?? b.offerPrice ?? null,
+          price: b.price ?? null,
+          ends_at: b.ends_at || null,
+          raw: b,
+        }));
+      } catch (err) {
+        console.error('Failed to load banners', err);
+      }
+    },
 
     /* Navigation */
     goTo(i) { this.current = i; },
@@ -148,6 +147,9 @@ export default {
       if (b.target_url) return b.target_url;
       if (b.product_id) return `/product/${b.product_id}`;
       return '#';
+    },
+    isExternal(url) {
+      return /^https?:\/\//i.test(String(url || ''));
     },
 
     /* Track click (call your tracking endpoint) */
@@ -184,7 +186,7 @@ export default {
       this.deltaX = e.touches[0].clientX - this.startX;
     },
     onTouchEnd() {
-      const threshold = 60; 
+      const threshold = 60;
       if (this.deltaX > threshold) this.prev();
       else if (this.deltaX < -threshold) this.next();
       this.deltaX = 0;
@@ -198,10 +200,11 @@ export default {
 .ads-banner {
   width: 100%;
   max-width: 1400px;
-  margin: 40px auto;
-  background: linear-gradient(135deg, #fff, #ffecec);
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+  margin: 2rem auto;
+  background: linear-gradient(145deg, #f8fafc, #ffffff);
+  border-radius: 1.2rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   position: relative;
   overflow: hidden;
 }
@@ -225,101 +228,138 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 30px 40px;
+  padding: 1.8rem 2rem;
+  gap: 1rem;
 }
 
 .slide-left img {
   width: 100%;
   max-width: 450px;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
   object-fit: cover;
 }
 
 .slide-right {
   flex: 1;
-  padding: 0 30px;
+  padding: 0 0.5rem;
 }
 
 .slide-right .tagline {
-  font-size: 16px;
-  font-weight: 500;
-  color: #666;
-  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .slide-right .title {
-  font-size: 40px;
-  font-weight: 700;
-  color: #ff4d4f;
-  margin-bottom: 14px;
+  font-size: clamp(1.5rem, 4vw, 2.3rem);
+  font-weight: 900;
+  color: #0f172a;
+  margin-bottom: 0.6rem;
+  line-height: 1.15;
 }
 
 .meta-row .offer {
-  font-size: 22px;
-  color: #ff4d4f;
-  font-weight: bold;
-  margin-bottom: 16px;
+  font-size: 1.15rem;
+  color: #0284c7;
+  font-weight: 800;
+  margin-bottom: 0.9rem;
 }
 
 .meta-row .price {
-  font-size: 20px;
-  color: #444;
-  margin-bottom: 16px;
+  font-size: 1.05rem;
+  color: #334155;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
 }
 
 .btn-buy {
   display: inline-block;
-  background: #ff4d4f;
+  background: #0f172a;
   color: #fff;
-  padding: 10px 35px;
-  border-radius: 40px;
+  padding: 0.62rem 1.4rem;
+  border-radius: 9999px;
   text-decoration: none;
-  font-weight: 600;
-  transition: all 0.3s ease;
+  font-weight: 700;
+  transition: all 0.2s ease;
 }
 
 .btn-buy:hover {
-  background: #fff;
-  color: #ff4d4f;
-  border: 2px solid #ff4d4f;
+  background: #0369a1;
 }
 
 .nav {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(255,255,255,0.9);
-  border: none;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e2e8f0;
   font-size: 2rem;
-  color: #ff4d4f;
-  padding: 8px 14px;
+  color: #0f172a;
+  padding: 0.4rem 0.78rem;
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
   z-index: 10;
 }
+.nav:hover { background: #f8fafc; }
 .nav.prev { left: 15px; }
 .nav.next { right: 15px; }
 
 .dots {
   text-align: center;
-  margin: 20px 0 10px;
+  margin: 0.9rem 0 0.65rem;
 }
 
 .dots button {
-  width: 12px;
-  height: 12px;
-  margin: 0 6px;
-  background: #ccc;
+  width: 10px;
+  height: 10px;
+  margin: 0 5px;
+  background: #cbd5e1;
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: all 0.2s ease;
 }
 .dots button.active,
 .dots button:hover {
-  background: #ff4d4f;
+  background: #0ea5e9;
+}
+
+.ads-placeholder {
+  margin: 1.2rem auto;
+  max-width: 1400px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.9rem;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .slide {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+  }
+
+  .slide-left img {
+    max-width: 100%;
+  }
+
+  .slide-right {
+    padding: 0;
+  }
+
+  .nav {
+    display: none;
+  }
 }
 
 </style>

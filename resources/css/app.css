@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	body {
+		font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+		@apply bg-slate-50 text-slate-800 antialiased;
+	}
+
+	* {
+		@apply border-slate-200;
+	}
+}
+
+@layer components {
+	.admin-layout {
+		display: flex;
+		height: 100vh;
+		overflow: hidden;
+	}
+
+	.admin-layout > .main-content,
+	.admin-layout > main.main-content {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 100vh;
+		overflow-y: auto;
+		overflow-x: hidden;
+		padding: 0;
+		background: #f8fafc;
+	}
+
+	.admin-layout .table-wrap {
+		max-width: 100%;
+		overflow-x: auto;
+		max-height: 65vh;
+		overflow-y: auto;
+	}
+}

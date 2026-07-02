@@ -3,7 +3,7 @@
     <!-- Show Header/Footer only if not on admin routes -->
     <Header v-if="!isAdminRoute" />
 
-    <main class="main-content">
+    <main :class="['main-content', { 'admin-shell': isAdminRoute }]">
       <router-view />
     </main>
 
@@ -19,7 +19,8 @@ export default {
   components: { Header, Footer },
   computed: {
     isAdminRoute() {
-      return this.$route.path.startsWith('/admin')|| this.$route.path.startsWith('/seller')
+      const path = this.$route.path || '';
+      return path.startsWith('/admin') || path === '/seller' || path.startsWith('/seller/');
     }
   }
 }
@@ -40,6 +41,10 @@ html, body {
 .main-content {
   padding: 20px;
   min-height: calc(100vh - 140px); /* leaves space for header + footer */
+}
+
+.main-content.admin-shell {
+  padding: 0;
 }
 
 /* 📱 Mobile adjustments */

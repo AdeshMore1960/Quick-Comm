@@ -29,6 +29,10 @@ return new class extends Migration
 
             // roles / admin flags
             $table->string('role')->default('user'); // user or admin
+            $table->boolean('is_seller_approved')->default(false);
+            $table->timestamp('seller_applied_at')->nullable();
+            $table->timestamp('seller_rejected_at')->nullable();
+            $table->text('seller_rejection_reason')->nullable();
             $table->boolean('is_main_admin')->default(false);
 
             // banning

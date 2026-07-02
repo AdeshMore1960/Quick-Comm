@@ -14,7 +14,9 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::query();
+        $query = Product::where('status', 'active') // Only show active products
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->whereHas('subcategory', fn ($q) => $q->where('is_active', true));
 
         // Filters
         if ($request->filled('category_id')) {
@@ -35,6 +37,11 @@ class ProductController extends Controller
         }
         if ($request->filled('search')) {
             $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        // Optional: filter by stock availability (in_stock=1 to hide out-of-stock items)
+        if ($request->boolean('in_stock')) {
+            $query->where('stock', '>', 0);
         }
 
         // Subquery: aggregate active ads per product
@@ -69,18 +76,22 @@ class ProductController extends Controller
         // Eager-load active ads relation (if you have an 'activeAd' or 'ads' relation).
         // We'll attempt to load 'ads' relation and pick the top ad in PHP to be safe.
         // Make sure Product model has an 'ads' relation (hasMany).
-        $products = $query->with(['ads' => function ($q) use ($now) {
-            $q->where('type', 'product')
-              ->where('is_active', true)
-              ->where(function ($qq) use ($now) {
-                  $qq->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
-              })
-              ->where(function ($qq) use ($now) {
-                  $qq->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
-              })
-              ->orderByDesc('priority')
-              ->orderByDesc('bid');
-        }])->distinct()->paginate(12);
+        $products = $query->with([
+            'ads' => function ($q) use ($now) {
+                $q->where('type', 'product')
+                  ->where('is_active', true)
+                  ->where(function ($qq) use ($now) {
+                      $qq->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
+                  })
+                  ->where(function ($qq) use ($now) {
+                      $qq->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
+                  })
+                  ->orderByDesc('priority')
+                  ->orderByDesc('bid');
+            },
+            'seller:id,name,email,phone',
+            'seller.sellerProfile'
+        ])->distinct()->paginate(12);
 
         // Attach is_sponsored and chosen ad into API payload
         $products->getCollection()->transform(function ($p) {
@@ -104,7 +115,14 @@ class ProductController extends Controller
     // Single product details
     public function show($id)
     {
-        $product = Product::findOrFail($id);
+        $product = Product::where('status', 'active') // Only show active products
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->whereHas('subcategory', fn ($q) => $q->where('is_active', true))
+            ->with([
+                'seller:id,name,email,phone',
+                'seller.sellerProfile'
+            ])->findOrFail($id);
+
         return response()->json($product);
     }
 
@@ -147,7 +165,11 @@ class ProductController extends Controller
             });
 
         if ($search) {
-            $productIds = Product::where('name', 'like', "%{$search}%")->pluck('id');
+            $productIds = Product::where('status', 'active') // Only show active products
+                ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                ->whereHas('subcategory', fn ($q) => $q->where('is_active', true))
+                ->where('name', 'like', "%{$search}%")
+                ->pluck('id');
             if ($productIds->isEmpty()) {
                 return response()->json([], 200);
             }

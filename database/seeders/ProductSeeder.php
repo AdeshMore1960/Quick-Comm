@@ -2,264 +2,512 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Category;
 use App\Models\Product;
-use Faker\Factory as Faker;
+use App\Models\Subcategory;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 class ProductSeeder extends Seeder
 {
-    public function run()
+    private array $subcategorySpecsCache = [];
+
+    public function run(): void
     {
-        $faker = Faker::create();
+        $sellerIds = User::where('role', 'seller')->pluck('id')->all();
+        if (empty($sellerIds)) {
+            $sellerIds = User::pluck('id')->all();
+        }
 
-        // --- CATEGORY CONFIG ---
-        $categories = [
-            1 => [ // Electronics
-                101 => [
-                    'name' => 'Mobile Phones',
-                    'brands' => ['Apple', 'Samsung', 'OnePlus', 'Xiaomi', 'Oppo'],
-                    'images' => [
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1lLkKmZ0psixjSN_XyVJhV8scYk34lVoksQ&s",
-                        "https://media-ik.croma.com/prod/https://media.tatacroma.com/Croma%20Assets/Communication/Mobiles/Images/307900_0_gtdiuq.png?tr=w-1000",
-                        "https://tiimg.tistatic.com/fp/1/007/574/vivo-mobile-phone-7-38mm-ultra-smooth-body-170g-light-2-5d-adjusted-outline-for-a-great-hold-703.jpg"
-                    ],
-                    'price' => [30000, 100000],
-                    'descriptions' => ['Good phone', 'Best mobile with high performance', 'Affordable smartphone'],
-                    'specifications' => ['Brand', 'RAM', 'Storage', 'Camera', 'Processor', 'Battery', 'Display Size']
-                ],
-                102 => [
-                    'name' => 'Computers',
-                    'brands' => ['Dell', 'HP', 'Lenovo', 'Asus', 'Apple'],
-                    'images' => [
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvqtRXih_vljBwfUq3cJrLLyLR03cKVQlCeg&s",
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTu2tE0QQke6e3nkxS_4jP1fDCAzCKafrT-WQ&s",
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZqQJRLgY5_ld2Uzk6zH7yQ-9wJiQpMTSQbA&s"
-                    ],
-                    'price' => [25000, 150000],
-                    'descriptions' => ['Powerful computer', 'Best for gaming', 'Lightweight laptop'],
-                    'specifications' => ['Brand', 'RAM', 'Storage', 'Processor', 'Graphics Card', 'Screen Size', 'Operating System']
-                ],
-                104 => [
-                    'name' => 'Televisions',
-                    'brands' => ['Sony', 'Samsung', 'LG', 'Panasonic'],
-                    'images' => [
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnndwXZsPsF7455fYOf_vAHpEvZ4JGTUsKrQ&s",
-                        "https://images.jdmagicbox.com/quickquotes/images_main/intex-televisions-27-03-2023-55-272379208-z86fw1tg.jpg",
-                        "https://images.jdmagicbox.com/quickquotes/images_main/cellecor-televisions-30-09-2022-001-272310100-u5xtnjq3.png"
-                    ],
-                    'price' => [10000, 80000],
-                    'descriptions' => ['Smart TV', 'Crystal clear display', 'Affordable television'],
-                    'specifications' => ['Brand', 'Screen Size', 'Resolution', 'Smart TV', 'HDMI Ports']
-                ]
-            ],
-            2 => [ // Fashion
-                201 => [
-                    'name' => 'Clothes',
-                    'brands' => ['Zara', 'H&M', 'Nike', 'Adidas'],
-                    'images' => [
-                        "https://i.pinimg.com/236x/25/c7/af/25c7afd2baf0beb75c1f036e9dce60ec.jpg",
-                        "https://www.thearvindstore.com/wp-content/uploads/2019/08/slim_fit_blazer.jpg",
-                        "https://images.pexels.com/photos/2584269/pexels-photo-2584269.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500"
-                    ],
-                    'price' => [500, 1000],
-                    'descriptions' => ['Comfortable cotton shirt', 'Trendy wear', 'Best summer outfit'],
-                    'specifications' => ['Gender', 'Size', 'Color', 'Material', 'Fit', 'Brand']
-                ],
-                202 => [
-                    'name' => 'Shoes',
-                    'brands' => ['Nike', 'Adidas', 'Puma', 'Reebok'],
-                    'images' => [
-                        "https://assets.myntassets.com/w_412,q_30,dpr_3,fl_progressive,f_webp/assets/images/25921930/2023/12/26/370d28b2-9c41-4835-8c39-698e46ac1b541703577789788-Skechers-Men-Sports-Shoes-3621703577789563-1.jpg",
-                        "https://www.asics.co.in/media/catalog/product/1/0/1071a116_400_sr_rt_glb.jpg?optimize=high&bg-color=255%2C255%2C255&fit=cover&height=375&width=500&auto=webp&format=pjpg",
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUBOOGw4Tq-m_bCy0C8CBzIsg1irHNUgrhEA&s"
-                    ],
-                    'price' => [1000, 10000],
-                    'descriptions' => ['Running shoes', 'Stylish sneakers', 'Durable sports shoes'],
-                    'specifications' => ['Brand', 'Size', 'Color', 'Material', 'Type']
-                ],
-                204 => [
-                    'name' => 'Watches',
-                    'brands' => ['Fossil', 'Casio', 'Rolex', 'Apple'],
-                    'images' => [
-                        "https://assets.myntassets.com/w_400,q_30,dpr_3,fl_progressive,f_webp/assets/images/13036796/2021/1/6/bb6d18c9-39c1-4632-bc4a-f452606965ef1609906124788-WROGN-Men-Silver-Toned-Analogue-Watch-WRG00048A-802160990612-1.jpg",
-                        "https://www.theluxuryhut.com/admin/upload/1724418702secrets-of-rolex-watches.jpg",
-                        "https://www.titan.co.in/dw/image/v2/BKDD_PRD/on/demandware.static/-/Sites-titan-master-catalog/default/dw64efcb3a/images/Titan/Catalog/1696QC06_1.jpg?sw=600&sh=600"
-                    ],
-                    'price' => [2000, 50000],
-                    'descriptions' => ['Stylish watch', 'Best premium watch', 'Durable wristwatch'],
-                    'specifications' => ['Brand', 'Display Type', 'Strap Material', 'Water Resistance']
-                ]
-            ],
-            3 => [ // Books
-                301 => [
-                    'name' => 'Fiction',
-                    'brands' => ['Penguin', 'HarperCollins', 'Random House'],
-                    'images' => [
-                        "https://images.unsplash.com/photo-1512820790803-83ca734da794"
-                    ],
-                    'price' => [200, 1000],
-                    'descriptions' => ['Bestselling novel', 'Interesting story', 'Good book for leisure'],
-                    'specifications' => ['Author', 'Publisher', 'Language', 'Pages', 'Genre']
-                ],
-                302 => [
-                    'name' => 'Non-Fiction',
-                    'brands' => ['Penguin', 'Oxford Press', 'Bloomsbury'],
-                    'images' => [
-                        "https://images.unsplash.com/photo-1519681393784-d120267933ba"
-                    ],
-                    'price' => [300, 1500],
-                    'descriptions' => ['Educational', 'Motivational book', 'Business guide'],
-                    'specifications' => ['Author', 'Publisher', 'Language', 'Pages', 'Genre']
-                ]
-            ],
-            4 => [ // Home Appliances
-                401 => [
-                    'name' => 'Refrigerators',
-                    'brands' => ['LG', 'Samsung', 'Whirlpool', 'Haier'],
-                    'images' => [
-                        "https://whirlpoolindia.vtexassets.com/arquivos/ids/165797-800-auto?v=638705348977430000&width=800&height=auto&aspect=true",
-                        "https://electronicparadise.in/cdn/shop/files/2_8327059b-7383-43a1-a524-59929044f05e.jpg?v=1701777795&width=1406",
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOf8UjWlGmVZfipTuOZKFZaEzN3jh9ELYKqg&s"
-                    ],
-                    'price' => [15000, 60000],
-                    'descriptions' => ['Double door fridge', 'Energy efficient', 'Compact fridge'],
-                    'specifications' => ['Brand', 'Capacity', 'Type', 'Energy Rating', 'Color']
-                ],
-                402 => [
-                    'name' => 'Washing Machines',
-                    'brands' => ['LG', 'Bosch', 'Whirlpool', 'IFB'],
-                    'images' => [
-                        "https://whirlpoolindia.vtexassets.com/arquivos/ids/164386/Xpert-care-Silver-lid-open-O3-6.5kg_1500x1500.jpg?v=638731267672600000",
-                        "https://media.tatacroma.com/Croma%20Assets/Large%20Appliances/Washers%20and%20Dryers/Images/308169_nhjiel.png",
-                        "https://kaydeeelectronics.in/cdn/shop/files/untitled-design-2024-07-14t122230294-669375f304367.webp?v=1720940050&width=1946"
-                    ],
-                    'price' => [12000, 40000],
-                    'descriptions' => ['Fully automatic', 'Semi-automatic', 'Top load washing machine'],
-                    'specifications' => ['Brand', 'Capacity', 'Type', 'Energy Rating', 'Color']
-                ]
-            ],
-            5 => [ // Sports
-                501 => [
-                    'name' => 'Cricket',
-                    'brands' => ['SS', 'SG', 'MRF', 'Kookaburra'],
-                    'images' => [
-                        "https://m.media-amazon.com/images/I/51JuCHH61UL.jpg",
-                        "https://rukminim2.flixcart.com/image/704/844/xif0q/kit/3/b/t/mrf-grand-edition-vk-18-junior-cricket-set-of-5-vk18-5no-10-hf-original-imah96x8agpfjv6n.jpeg?q=90&crop=false"
-                    ],
-                    'price' => [500, 20000],
-                    'descriptions' => ['Professional cricket bat', 'Leather ball', 'Cricket kit'],
-                    'specifications' => ['Brand', 'Material', 'Size', 'Weight']
-                ],
-                502 => [
-                    'name' => 'Football',
-                    'brands' => ['Nike', 'Adidas', 'Puma'],
-                    'images' => [
-                        "https://m.media-amazon.com/images/I/71lOENwNJPL.jpg",
-                        "https://www.select-sport.com/cdn/shop/collections/Generisk_hero_9eb082ef-e320-4111-9628-9037085d201a.jpg?v=1736193846&width=1200"
-                    ],
-                    'price' => [800, 10000],
-                    'descriptions' => ['Football shoes', 'Training ball', 'Goalkeeper gloves'],
-                    'specifications' => ['Brand', 'Material', 'Size', 'Weight', 'Type']
-                ]
-            ],
-            6 => [ // Beauty
-                601 => [
-                    'name' => 'Skincare',
-                    'brands' => ['Lakme', 'L’Oreal', 'Neutrogena', 'Olay'],
-                    'images' => [
-                        "https://www.rasluxuryoils.com/cdn/shop/files/1_4_51846531-fcb2-4367-9b03-33f6d11318c6.jpg?v=1753946388",
-                        "https://m.media-amazon.com/images/I/71pA0HXmBUL.jpg"
-                    ],
-                    'price' => [200, 5000],
-                    'descriptions' => ['Moisturizer', 'Face wash', 'Sunscreen lotion'],
-                    'specifications' => ['Brand', 'Skin Type', 'Quantity', 'Ingredients']
-                ],
-                602 => [
-                    'name' => 'Makeup',
-                    'brands' => ['Maybelline', 'Mac', 'Lakme', 'L’Oreal'],
-                    'images' => [
-                        "https://m.media-amazon.com/images/I/71Eu54Xl1HL._UF1000,1000_QL80_.jpg"
-                    ],
-                    'price' => [300, 10000],
-                    'descriptions' => ['Lipstick', 'Foundation', 'Eyeliner'],
-                    'specifications' => ['Brand', 'Color', 'Quantity', 'Skin Type']
-                ]
-            ],
-            7 => [ // Groceries
-                701 => [
-                    'name' => 'Fruits & Vegetables',
-                    'brands' => ['Fresh Farms', 'Organic India'],
-                    'images' => [
-                        "https://www.news-medical.net/image-handler/picture/2020/1/shutterstock_321864554.jpg",
-                        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_rKRsqm4PHfWi-Lki6OsloqAZ0ewmeiDJBA&s"
-                    ],
-                    'price' => [50, 500],
-                    'descriptions' => ['Fresh apples', 'Organic carrots', 'Seasonal fruits'],
-                    'specifications' => ['Type', 'Weight', 'Origin', 'Organic']
-                ],
-                702 => [
-                    'name' => 'Beverages',
-                    'brands' => ['Coca-Cola', 'Pepsi', 'Tropicana', 'Red Bull'],
-                    'images' => [
-                        "https://www.technavio.com/image/catalog/IRTNTR71561_cover_180105.jpg_v4.1.20.webp?v4.1.20",
-                        "https://foodtech101.food.blog/wp-content/uploads/2021/07/pexels-photo-96974.jpeg?resize=1253%2C1253"
-                    ],
-                    'price' => [50, 200],
-                    'descriptions' => ['Cold drink', 'Energy drink', 'Fruit juice'],
-                    'specifications' => ['Brand', 'Quantity', 'Type']
-                ]
-            ]
-        ];
+        // Only truncate products if there are no approved product requests to preserve
+        // previously approved seller products (avoid breaking seller request -> product links)
+        $hasApprovedRequests = \App\Models\ProductRequest::where('status', 'approved')->exists();
 
+        if (!$hasApprovedRequests) {
+            Schema::disableForeignKeyConstraints();
+            Product::truncate();
+            Schema::enableForeignKeyConstraints();
+        }
 
-        // --- GENERATE PRODUCTS ---
-        for ($i = 1; $i <= 50; $i++) {
-            $categoryId = array_rand($categories);
-            $subcategoryId = array_rand($categories[$categoryId]);
-            $subcat = $categories[$categoryId][$subcategoryId];
+        $products = $this->fetchProjectAlignedProductsFromDummyJson();
+        if (empty($products)) {
+            $products = $this->fetchProductsFromFakeStore();
+        }
 
-            $brand = $faker->randomElement($subcat['brands']);
-            $name = $brand . " " . $subcat['name'];
+        $products = array_merge($products, $this->curatedProducts());
+        $products = $this->dedupeByTitle($products);
 
-            $specs = [];
-            foreach ($subcat['specifications'] as $spec) {
-                switch ($spec) {
-                    case 'Brand': $specs[$spec] = $brand; break;
-                    case 'RAM': $specs[$spec] = $faker->randomElement(['4GB','6GB','8GB','12GB']); break;
-                    case 'Storage': $specs[$spec] = $faker->randomElement(['64GB','128GB','256GB']); break;
-                    case 'Camera': $specs[$spec] = $faker->numberBetween(12, 108) . " MP"; break;
-                    case 'Processor': $specs[$spec] = $faker->randomElement(['Intel i5','Intel i7','Snapdragon 888','Apple A15']); break;
-                    case 'Battery': $specs[$spec] = $faker->numberBetween(3000, 6000) . " mAh"; break;
-                    case 'Display Size': $specs[$spec] = $faker->randomElement(['5.5"', '6.1"', '6.7"']); break;
-                    case 'Size': $specs[$spec] = $faker->randomElement(['S','M','L','XL']); break;
-                    case 'Color': $specs[$spec] = $faker->safeColorName(); break;
-                    case 'Material': $specs[$spec] = $faker->randomElement(['Cotton','Leather','Polyester']); break;
-                    case 'Water Resistance': $specs[$spec] = $faker->randomElement(['Yes','No']); break;
-                    case 'Author': $specs[$spec] = $faker->name(); break;
-                    case 'Publisher': $specs[$spec] = $faker->company(); break;
-                    case 'Language': $specs[$spec] = $faker->randomElement(['English','French','Spanish']); break;
-                    case 'Pages': $specs[$spec] = $faker->numberBetween(100, 800); break;
-                    case 'Genre': $specs[$spec] = $faker->randomElement(['Fiction','Romance','Sci-Fi']); break;
-                    default: $specs[$spec] = $faker->word();
-                }
+        foreach ($products as $item) {
+            if (!$this->isSeedItemValid($item)) {
+                continue;
             }
 
-            $randomSeller = \App\Models\User::where('role', 'seller')->inRandomOrder()->first()->id;
+            $gallery = $this->extractGalleryImages($item);
+            if (empty($gallery)) {
+                continue;
+            }
 
+            [$categoryId, $subcategoryId] = $this->mapCategoryToLocalIds(
+                (string) ($item['category_key'] ?? $item['category'] ?? ''),
+                (string) ($item['title'] ?? ''),
+                (string) ($item['description'] ?? '')
+            );
+
+            if (!$categoryId || !$subcategoryId) {
+                continue;
+            }
+
+            $expectedSpecs = $this->getExpectedSpecsForSubcategory((int) $subcategoryId);
 
             Product::create([
-                'name' => $name,
-                'image' => $faker->randomElement($subcat['images']),
-                'description' => $faker->randomElement($subcat['descriptions']),
-                'price' => $faker->numberBetween($subcat['price'][0], $subcat['price'][1]),
-                'stock' => $faker->numberBetween(5, 100),
-                //'seller_id' => 1,
-                'seller_id' => $randomSeller,     
+                'name' => (string) ($item['title'] ?? 'Product'),
+                'image' => $gallery[0],
+                'description' => (string) ($item['description'] ?? 'No description available.'),
+                'price' => $this->normalizePrice($item['price'] ?? 0),
+                'stock' => max(1, (int) ($item['stock'] ?? 10)),
+                'seller_id' => empty($sellerIds) ? null : $sellerIds[array_rand($sellerIds)],
                 'category_id' => $categoryId,
                 'subcategory_id' => $subcategoryId,
-                'specifications' => json_encode($specs),
-                'rating' => $faker->randomFloat(2, 3.5, 5),
+                'specifications' => $this->buildSpecificationsFromApi($item, $gallery, $expectedSpecs),
+                'rating' => $this->normalizeRating($item['rating'] ?? 0),
+                'status' => 'active',
+                'source' => 'seller',
             ]);
         }
+    }
+
+    private function fetchProjectAlignedProductsFromDummyJson(): array
+    {
+        $feeds = [
+            ['slug' => 'smartphones', 'category_key' => 'smartphones'],
+            ['slug' => 'laptops', 'category_key' => 'laptops'],
+            ['slug' => 'beauty', 'category_key' => 'beauty'],
+            ['slug' => 'fragrances', 'category_key' => 'fragrances'],
+            ['slug' => 'skin-care', 'category_key' => 'skincare'],
+            ['slug' => 'groceries', 'category_key' => 'groceries'],
+            ['slug' => 'home-decoration', 'category_key' => 'home-decoration'],
+            ['slug' => 'kitchen-accessories', 'category_key' => 'home-decoration'],
+            ['slug' => 'furniture', 'category_key' => 'furniture'],
+            ['slug' => 'mens-shirts', 'category_key' => 'mens-shirts'],
+            ['slug' => 'womens-dresses', 'category_key' => 'womens-dresses'],
+            ['slug' => 'mens-shoes', 'category_key' => 'mens-shoes'],
+            ['slug' => 'womens-shoes', 'category_key' => 'womens-shoes'],
+            ['slug' => 'sunglasses', 'category_key' => 'sunglasses'],
+            ['slug' => 'sports-accessories', 'category_key' => 'sports-equipment'],
+            ['slug' => 'motorcycle', 'category_key' => 'motorcycle'],
+            ['slug' => 'vehicle', 'category_key' => 'automotive'],
+        ];
+
+        $result = [];
+        foreach ($feeds as $feed) {
+            $response = Http::timeout(20)
+                ->retry(2, 500)
+                ->acceptJson()
+                ->get('https://dummyjson.com/products/category/' . urlencode($feed['slug']), [
+                    'limit' => 40,
+                    'skip' => 0,
+                ]);
+
+            if (!$response->ok()) {
+                continue;
+            }
+
+            $items = $response->json('products');
+            if (!is_array($items)) {
+                continue;
+            }
+
+            foreach ($items as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+
+                $item['category_key'] = $feed['category_key'];
+                $result[] = $item;
+            }
+        }
+
+        if (!empty($result)) {
+            return $result;
+        }
+
+        $fallback = Http::timeout(20)
+            ->retry(2, 500)
+            ->acceptJson()
+            ->get('https://dummyjson.com/products', [
+                'limit' => 120,
+                'skip' => 0,
+            ]);
+
+        if (!$fallback->ok()) {
+            return [];
+        }
+
+        $items = $fallback->json('products');
+        return is_array($items) ? $items : [];
+    }
+
+    private function fetchProductsFromFakeStore(): array
+    {
+        $response = Http::timeout(20)
+            ->retry(2, 500)
+            ->acceptJson()
+            ->get('https://fakestoreapi.com/products');
+
+        if (!$response->ok()) {
+            return [];
+        }
+
+        $items = $response->json();
+        if (!is_array($items)) {
+            return [];
+        }
+
+        return array_map(function ($item) {
+            if (!is_array($item)) {
+                return [];
+            }
+
+            $categoryLabel = strtolower((string) ($item['category'] ?? ''));
+            $categoryKey = match ($categoryLabel) {
+                "men's clothing" => 'mens-shirts',
+                "women's clothing" => 'womens-dresses',
+                'electronics' => 'electronics',
+                'jewelery' => 'sunglasses',
+                default => $categoryLabel,
+            };
+
+            return [
+                'title' => $item['title'] ?? 'Product',
+                'description' => $item['description'] ?? 'No description available.',
+                'price' => $item['price'] ?? 0,
+                'stock' => rand(5, 50),
+                'rating' => $item['rating']['rate'] ?? 4,
+                'category' => $item['category'] ?? 'electronics',
+                'category_key' => $categoryKey,
+                'brand' => 'Generic',
+                'images' => isset($item['image']) ? [(string) $item['image']] : [],
+                'thumbnail' => $item['image'] ?? null,
+            ];
+        }, $items);
+    }
+
+    private function mapCategoryToLocalIds(string $remoteCategory, string $title = '', string $description = ''): array
+    {
+        $key = strtolower(trim($remoteCategory));
+        if ($key === '') {
+            $key = $this->inferCategoryKeyFromText($title, $description);
+        }
+
+        $map = [
+            'smartphones' => ['Electronics', 'Mobile Phones'],
+            'laptops' => ['Electronics', 'Laptops & Computers'],
+            'electronics' => ['Electronics', 'Laptops & Computers'],
+            'mens-shirts' => ['Fashion', "Men's Clothing"],
+            'womens-dresses' => ['Fashion', "Women's Clothing"],
+            'tops' => ['Fashion', "Women's Clothing"],
+            'mens-shoes' => ['Fashion', 'Footwear'],
+            'womens-shoes' => ['Fashion', 'Footwear'],
+            'mens-watches' => ['Fashion', 'Accessories'],
+            'womens-watches' => ['Fashion', 'Accessories'],
+            'sunglasses' => ['Fashion', 'Accessories'],
+            'fragrances' => ['Beauty & Personal Care', 'Fragrances'],
+            'skincare' => ['Beauty & Personal Care', 'Skincare'],
+            'beauty' => ['Beauty & Personal Care', 'Makeup'],
+            'groceries' => ['Grocery', 'Snacks & Packaged Foods'],
+            'home-decoration' => ['Home & Kitchen', 'Home Decor'],
+            'furniture' => ['Home & Kitchen', 'Furniture'],
+            'lighting' => ['Home & Kitchen', 'Lighting'],
+            'automotive' => ['Automotive', 'Car Accessories'],
+            'motorcycle' => ['Automotive', 'Bike Accessories'],
+            'jewelery' => ['Fashion', 'Accessories'],
+            "men's clothing" => ['Fashion', "Men's Clothing"],
+            "women's clothing" => ['Fashion', "Women's Clothing"],
+            'books-fiction' => ['Books & Media', 'Fiction'],
+            'books-educational' => ['Books & Media', 'Educational'],
+            'books-comics' => ['Books & Media', 'Comics & Graphic Novels'],
+            'toys-board-games' => ['Toys & Games', 'Board Games'],
+            'toys-educational' => ['Toys & Games', 'Educational Toys'],
+            'toys-action-figures' => ['Toys & Games', 'Action Figures'],
+            'automotive-tools' => ['Automotive', 'Tools & Equipment'],
+            'health-supplements' => ['Health & Wellness', 'Supplements'],
+            'health-devices' => ['Health & Wellness', 'Health Devices'],
+            'sports-equipment' => ['Sports & Outdoors', 'Sports Equipment'],
+            'sports-cycling' => ['Sports & Outdoors', 'Cycling'],
+            'grocery-fresh' => ['Grocery', 'Fresh Produce'],
+        ];
+
+        if (!isset($map[$key])) {
+            $key = $this->inferCategoryKeyFromText($title, $description, $key);
+        }
+
+        [$categoryName, $subcategoryName] = $map[$key] ?? ['Electronics', 'Laptops & Computers'];
+
+        $category = Category::query()
+            ->whereRaw('LOWER(name) = ?', [strtolower($categoryName)])
+            ->first();
+
+        if (!$category) {
+            $fallbackCategory = Category::query()
+                ->whereRaw('LOWER(name) = ?', ['electronics'])
+                ->first();
+
+            $category = $fallbackCategory ?: Category::query()->orderBy('id')->first();
+        }
+
+        if (!$category) {
+            return [null, null];
+        }
+
+        $subcategory = Subcategory::query()
+            ->where('category_id', $category->id)
+            ->whereRaw('LOWER(name) = ?', [strtolower($subcategoryName)])
+            ->first();
+
+        if (!$subcategory) {
+            $subcategory = Subcategory::query()
+                ->where('category_id', $category->id)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->first();
+        }
+
+        return [$category->id, $subcategory?->id];
+    }
+
+    private function inferCategoryKeyFromText(string $title, string $description, string $fallback = 'electronics'): string
+    {
+        $text = strtolower(trim($title . ' ' . $description));
+        if ($text === '') {
+            return $fallback;
+        }
+
+        $rules = [
+            'books-fiction' => ['novel', 'paperback', 'hardcover', 'book', 'author'],
+            'books-educational' => ['guide', 'textbook', 'syllabus', 'exam', 'educational'],
+            'books-comics' => ['comic', 'graphic novel', 'manga'],
+            'toys-board-games' => ['board game', 'chess', 'puzzle', 'strategy game'],
+            'toys-action-figures' => ['action figure', 'collectible figure'],
+            'toys-educational' => ['stem', 'learning kit', 'educational toy'],
+            'health-supplements' => ['protein', 'supplement', 'vitamin', 'omega'],
+            'health-devices' => ['blood pressure', 'glucometer', 'monitor', 'thermometer'],
+            'sports-cycling' => ['bicycle', 'cycle', 'helmet'],
+            'sports-equipment' => ['cricket', 'football', 'basketball', 'sport'],
+            'automotive-tools' => ['wrench', 'tool kit', 'socket set', 'automotive'],
+            'grocery-fresh' => ['fresh', 'fruit', 'vegetable', 'organic'],
+            'beauty' => ['lipstick', 'makeup', 'eyeshadow', 'blush'],
+            'skincare' => ['serum', 'cleanser', 'moisturizer', 'skin'],
+            'fragrances' => ['perfume', 'fragrance', 'eau de'],
+        ];
+
+        foreach ($rules as $key => $needles) {
+            foreach ($needles as $needle) {
+                if (str_contains($text, $needle)) {
+                    return $key;
+                }
+            }
+        }
+
+        return $fallback;
+    }
+
+    private function curatedProducts(): array
+    {
+        $items = [
+            ['title' => 'The Midnight Library Paperback', 'description' => 'A bestselling contemporary fiction novel in paperback edition.', 'price' => 12.99, 'stock' => 30, 'rating' => 4.6, 'category_key' => 'books-fiction', 'brand' => 'Penguin Reads'],
+            ['title' => 'Class 10 Science Guide 2026 Edition', 'description' => 'Curriculum-aligned educational guide with solved examples and practice tests.', 'price' => 9.49, 'stock' => 45, 'rating' => 4.4, 'category_key' => 'books-educational', 'brand' => 'EduPress'],
+            ['title' => 'Galactic Heroes Comic Volume 1', 'description' => 'Illustrated comic with premium print quality and collector cover.', 'price' => 7.99, 'stock' => 25, 'rating' => 4.5, 'category_key' => 'books-comics', 'brand' => 'ComicHub'],
+            ['title' => 'Strategy Chess Master Board Game', 'description' => 'Tournament-size chess set with weighted pieces and foldable board.', 'price' => 19.99, 'stock' => 20, 'rating' => 4.7, 'category_key' => 'toys-board-games', 'brand' => 'PlaySphere'],
+            ['title' => 'STEM Circuit Builder Kit', 'description' => 'Hands-on educational toy with 120+ experiments for young learners.', 'price' => 24.50, 'stock' => 18, 'rating' => 4.8, 'category_key' => 'toys-educational', 'brand' => 'BrainBolt'],
+            ['title' => 'Titan Defender Action Figure', 'description' => 'Highly articulated action figure with accessories and display stand.', 'price' => 16.00, 'stock' => 26, 'rating' => 4.3, 'category_key' => 'toys-action-figures', 'brand' => 'HeroForge'],
+            ['title' => 'Professional Torque Wrench Set', 'description' => 'Automotive tool set with precise torque settings and hard case.', 'price' => 39.99, 'stock' => 15, 'rating' => 4.6, 'category_key' => 'automotive-tools', 'brand' => 'DrivePro'],
+            ['title' => 'Whey Protein Isolate 1kg', 'description' => 'High-protein supplement powder with low sugar and rapid absorption.', 'price' => 34.75, 'stock' => 32, 'rating' => 4.5, 'category_key' => 'health-supplements', 'brand' => 'NutriMax'],
+            ['title' => 'Digital Blood Pressure Monitor', 'description' => 'Clinically validated blood pressure monitor with memory profiles.', 'price' => 28.90, 'stock' => 22, 'rating' => 4.4, 'category_key' => 'health-devices', 'brand' => 'MediTrack'],
+            ['title' => 'Composite Cricket Bat Match Edition', 'description' => 'Lightweight cricket bat designed for balanced stroke play.', 'price' => 31.25, 'stock' => 17, 'rating' => 4.2, 'category_key' => 'sports-equipment', 'brand' => 'SportX'],
+            ['title' => '21 Speed Hybrid Bicycle', 'description' => 'Aluminum-frame hybrid bike with front suspension and dual disc brakes.', 'price' => 189.00, 'stock' => 8, 'rating' => 4.6, 'category_key' => 'sports-cycling', 'brand' => 'RoadPeak'],
+            ['title' => 'Organic Farm Fresh Bananas 1kg', 'description' => 'Naturally ripened bananas sourced from local certified farms.', 'price' => 2.50, 'stock' => 60, 'rating' => 4.1, 'category_key' => 'grocery-fresh', 'brand' => 'FreshBasket'],
+        ];
+
+        return array_map(function ($item) {
+            $item['images'] = $this->placeholderImages($item['title']);
+            $item['thumbnail'] = $item['images'][0];
+            $item['api_source'] = 'curated';
+            return $item;
+        }, $items);
+    }
+
+    private function placeholderImages(string $title): array
+    {
+        $label = rawurlencode(substr($title, 0, 36));
+        return [
+            "https://dummyjson.com/image/900x900/0f172a/ffffff?text={$label}",
+            "https://dummyjson.com/image/900x900/1e293b/f8fafc?text={$label}",
+        ];
+    }
+
+    private function isSeedItemValid(array $item): bool
+    {
+        $title = trim((string) ($item['title'] ?? ''));
+        $description = trim((string) ($item['description'] ?? ''));
+
+        if ($title === '' || mb_strlen($title) < 3) {
+            return false;
+        }
+
+        if ($description === '' || mb_strlen($description) < 12) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function dedupeByTitle(array $products): array
+    {
+        $seen = [];
+        $result = [];
+
+        foreach ($products as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $titleKey = strtolower(trim((string) ($item['title'] ?? '')));
+            if ($titleKey === '' || isset($seen[$titleKey])) {
+                continue;
+            }
+
+            $seen[$titleKey] = true;
+            $result[] = $item;
+        }
+
+        return $result;
+    }
+
+    private function extractGalleryImages(array $item): array
+    {
+        $images = [];
+
+        if (!empty($item['images']) && is_array($item['images'])) {
+            $images = $item['images'];
+        }
+
+        if (!empty($item['thumbnail'])) {
+            $images[] = $item['thumbnail'];
+        }
+
+        $images = array_values(array_unique(array_filter(array_map('strval', $images))));
+        if (empty($images)) {
+            return [];
+        }
+
+        return array_slice($images, 0, 6);
+    }
+
+    private function buildSpecificationsFromApi(array $item, array $gallery, array $expected = []): array
+    {
+        $specs = [
+            'Brand' => (string) ($item['brand'] ?? 'Generic'),
+            'Category' => (string) ($item['category_key'] ?? $item['category'] ?? 'General'),
+            'gallery_images' => $gallery,
+            'api_source' => (string) ($item['api_source'] ?? (isset($item['sku']) ? 'dummyjson' : 'fakestoreapi')),
+        ];
+
+        if (isset($item['discountPercentage'])) {
+            $specs['Discount'] = round((float) $item['discountPercentage'], 2) . '%';
+        }
+
+        if (isset($item['sku'])) {
+            $specs['SKU'] = (string) $item['sku'];
+        }
+
+        if (isset($item['warrantyInformation'])) {
+            $specs['Warranty'] = (string) $item['warrantyInformation'];
+        }
+
+        if (isset($item['shippingInformation'])) {
+            $specs['Shipping'] = (string) $item['shippingInformation'];
+        }
+
+        if (isset($item['returnPolicy'])) {
+            $specs['Return Policy'] = (string) $item['returnPolicy'];
+        }
+
+        foreach ($expected as $label) {
+            if (!is_string($label) || trim($label) === '' || isset($specs[$label])) {
+                continue;
+            }
+
+            $specs[$label] = $this->defaultSpecValue($label, $item);
+        }
+
+        return $specs;
+    }
+
+    private function getExpectedSpecsForSubcategory(int $subcategoryId): array
+    {
+        if ($subcategoryId <= 0) {
+            return [];
+        }
+
+        if (array_key_exists($subcategoryId, $this->subcategorySpecsCache)) {
+            return $this->subcategorySpecsCache[$subcategoryId];
+        }
+
+        $subcategory = Subcategory::query()->find($subcategoryId);
+        $specs = is_array($subcategory?->specifications) ? $subcategory->specifications : [];
+
+        $this->subcategorySpecsCache[$subcategoryId] = $specs;
+
+        return $specs;
+    }
+
+    private function defaultSpecValue(string $label, array $item): string
+    {
+        $normalized = strtolower(trim($label));
+        $title = strtolower((string) ($item['title'] ?? ''));
+
+        if ($normalized === 'brand') {
+            return (string) ($item['brand'] ?? 'Generic');
+        }
+
+        if ($normalized === 'color') {
+            foreach (['black', 'white', 'red', 'blue', 'green', 'silver', 'gold'] as $color) {
+                if (str_contains($title, $color)) {
+                    return ucfirst($color);
+                }
+            }
+            return 'Mixed';
+        }
+
+        if ($normalized === 'material') {
+            if (str_contains($title, 'leather')) return 'Leather';
+            if (str_contains($title, 'cotton')) return 'Cotton';
+            if (str_contains($title, 'metal')) return 'Metal';
+            if (str_contains($title, 'wood')) return 'Wood';
+            return 'Mixed Material';
+        }
+
+        return 'Standard';
+    }
+
+    private function normalizePrice($price): float
+    {
+        $value = (float) $price;
+        if ($value <= 0) {
+            return 499.00;
+        }
+
+        // Keep pricing in a realistic INR range while using remote API products.
+        $inr = max(99, $value * 83);
+        return round(min($inr, 999999.99), 2);
+    }
+
+    private function normalizeRating($rating): float
+    {
+        $value = (float) $rating;
+        $value = max(0, min(5, $value));
+        return round($value, 2);
     }
 }

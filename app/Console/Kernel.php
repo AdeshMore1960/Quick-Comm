@@ -4,6 +4,7 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use App\Services\WebhookService;
 
 class Kernel extends ConsoleKernel
 {
@@ -15,7 +16,17 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+                // Retry failed webhooks every 5 minutes
+                $schedule->call(function () {
+                        WebhookService::retryFailedWebhooks();
+                })->everyFiveMinutes()
+                    ->name('webhook:retry')
+                    ->onOneServer();
+
+                // Process queued emails (if using database queue)
+                $schedule->command('queue:work --once')
+                        ->everyMinute()
+                        ->withoutOverlapping();
     }
 
     /**

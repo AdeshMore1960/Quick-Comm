@@ -27,6 +27,8 @@ return new class extends Migration
                   ->on('products')
                   ->onDelete('cascade');
 
+            $table->unique(['user_id', 'product_id'], 'cart_items_user_product_unique');
+
             $table->timestamps();
         });
     }
